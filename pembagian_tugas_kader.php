@@ -350,7 +350,7 @@ if ($tabelTugas !== "") {
     }
 }
 
-$bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan"], true);
+$bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 ?>
 <!DOCTYPE html>
 <html lang="id">

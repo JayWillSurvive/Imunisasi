@@ -19,8 +19,8 @@ if ($lintasWilayah || $wilayahAkun === "") {
     $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak");
     $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE status_anak = 'Aktif'");
 } else {
-    $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah IN (SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?)");
-    $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah IN (SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?) AND status_anak = 'Aktif'");
+    $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah = ?");
+    $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah = ? AND status_anak = 'Aktif'");
     if ($stmtAnak) {
         mysqli_stmt_bind_param($stmtAnak, "s", $wilayahAkun);
     }
@@ -68,12 +68,12 @@ if ($lintasWilayah || $wilayahAkun === "") {
     );
 } else {
     $stmtList = mysqli_prepare(
-        $conn,
-        "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
-         FROM anak
-         WHERE id_wilayah IN (SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?)
-         ORDER BY nama ASC
-         LIMIT 10"
+      $conn,
+      "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
+      FROM anak
+      WHERE id_wilayah = ?
+      ORDER BY nama ASC
+      LIMIT 10"
     );
     if ($stmtList) {
         mysqli_stmt_bind_param($stmtList, "s", $wilayahAkun);
@@ -89,7 +89,7 @@ if ($stmtList) {
     mysqli_stmt_close($stmtList);
 }
 
-$bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan"], true);
+$bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 $bisaEditAnak   = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 $bisaKelolaAkun = ($peranAktif === "Puskesmas");
 ?>
