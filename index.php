@@ -19,12 +19,6 @@ if ($lintasWilayah || $wilayahAkun === "") {
     $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak");
     $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE status_anak = 'Aktif'");
 } else {
-<<<<<<< HEAD
-    $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah IN (SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?)");
-    $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah IN (SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?) AND status_anak = 'Aktif'");
-    if ($stmtAnak) mysqli_stmt_bind_param($stmtAnak, "s", $wilayahAkun);
-    if ($stmtAktif) mysqli_stmt_bind_param($stmtAktif, "s", $wilayahAkun);
-=======
     $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah = ?");
     $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah = ? AND status_anak = 'Aktif'");
     if ($stmtAnak) {
@@ -33,7 +27,6 @@ if ($lintasWilayah || $wilayahAkun === "") {
     if ($stmtAktif) {
         mysqli_stmt_bind_param($stmtAktif, "s", $wilayahAkun);
     }
->>>>>>> c22ae7d956dc6f17e90dd921acf47c9a2c2446e1
 }
 
 if ($stmtAnak) {
@@ -58,10 +51,6 @@ if ($stmtJadwal) {
     mysqli_stmt_close($stmtJadwal);
 }
 
-<<<<<<< HEAD
-$rekapWilayah = [];
-$daftarAnak   = [];
-=======
 $daftarAnak = [];
 if ($lintasWilayah || $wilayahAkun === "") {
     $stmtList = mysqli_prepare(
@@ -84,7 +73,6 @@ if ($lintasWilayah || $wilayahAkun === "") {
         mysqli_stmt_bind_param($stmtList, "s", $wilayahAkun);
     }
 }
->>>>>>> c22ae7d956dc6f17e90dd921acf47c9a2c2446e1
 
 if ($lintasWilayah) {
     $sqlWilayah = "
