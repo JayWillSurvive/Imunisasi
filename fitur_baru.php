@@ -54,6 +54,11 @@ $bisaKelolaAkun = ($peranAktif === "Puskesmas");
             <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
           </a>
         <?php endif; ?>
+        <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
+          <a href="pembagian_tugas_kader.php" class="menu-samping__item">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
+          </a>
+        <?php endif; ?>
         <a href="jadwal_kunjungan.php" class="menu-samping__item">
           <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
         </a>
@@ -142,6 +147,11 @@ $bisaKelolaAkun = ($peranAktif === "Puskesmas");
       <?php if ($bisaTambahAnak): ?>
         <a href="tambah_anak.php" class="menu-bawah__item">
           <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah</span>
+        </a>
+      <?php endif; ?>
+      <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
+        <a href="pembagian_tugas_kader.php" class="menu-bawah__item">
+          <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Bagi Tugas</span>
         </a>
       <?php endif; ?>
       <a href="jadwal_kunjungan.php" class="menu-bawah__item">

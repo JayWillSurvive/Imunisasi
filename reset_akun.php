@@ -1,6 +1,7 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
+require_once "kripto_sandi.php";
 wajib_peran(["Puskesmas"]);
 
 $peranAktif   = $_SESSION["peran"] ?? "";
@@ -47,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
     } elseif ($passwordBaru !== $konfirmasi) {
         $pesan = "Konfirmasi password tidak cocok.";
     } else {
-        $hashBaru = password_hash($passwordBaru, PASSWORD_DEFAULT);
+        $hashBaru = hash_sandi($passwordBaru);
         $stmtUpd = mysqli_prepare(
             $conn,
             "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?"

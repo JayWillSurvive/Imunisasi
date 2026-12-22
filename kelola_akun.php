@@ -1,6 +1,7 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
+require_once "kripto_sandi.php";
 wajib_peran(["Puskesmas"]);
 
 $peranAktif   = $_SESSION["peran"] ?? "";
@@ -51,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $pesan = "ID Wilayah " . $wilayahBaru . " tidak ditemukan di tabel wilayah.";
         } else {
             $wilayahSimpan = ($peranBaru === "Puskesmas" || $wilayahBaru === "") ? null : $wilayahBaru;
-            $hashPass      = password_hash($passwordBaru, PASSWORD_DEFAULT);
+            $hashPass      = hash_sandi($passwordBaru);
             $noHpSimpan    = "";
 
             $stmtIns = mysqli_prepare(

@@ -109,6 +109,11 @@ foreach (q($conn, "SELECT t.id_tugas, a.nama $dari AND t.status_tugas IN ('Ditug
             <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
           </a>
         <?php endif; ?>
+        <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
+          <a href="pembagian_tugas_kader.php" class="menu-samping__item">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
+          </a>
+        <?php endif; ?>
         <a href="jadwal_kunjungan.php" class="menu-samping__item aktif">
           <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
         </a>
@@ -179,6 +184,11 @@ pilih("status_imun", sama(["Lengkap", "Belum Lengkap", "Tertunda"]), "Status Imu
       <?php if ($bisaTambahAnak): ?>
         <a href="tambah_anak.php" class="menu-bawah__item">
           <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah</span>
+        </a>
+      <?php endif; ?>
+      <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
+        <a href="pembagian_tugas_kader.php" class="menu-bawah__item">
+          <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Bagi Tugas</span>
         </a>
       <?php endif; ?>
       <a href="jadwal_kunjungan.php" class="menu-bawah__item aktif">

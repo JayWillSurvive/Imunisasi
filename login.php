@@ -7,6 +7,7 @@ require_once "koneksi.php";
 if (file_exists(__DIR__ . "/auth_guard.php")) {
     require_once "auth_guard.php";
 }
+require_once "kripto_sandi.php";
 
 if (!empty($_SESSION["id_akun"]) || !empty($_SESSION["peran"])) {
     header("Location: index.php");
@@ -79,7 +80,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $hashTersimpan = (string) ($dataAkun["password_hash"] ?? "");
         $cocokPin = ($dataAkun !== null && $hashTersimpan !== ""
-            && (password_verify($pinInput, $hashTersimpan) || hash_equals($hashTersimpan, $pinInput)));
+            && verifikasi_sandi($pinInput, $hashTersimpan));
         $cocokPeran = ($dataAkun !== null
             && strtolower(trim((string) $dataAkun["role"])) === strtolower($infoPeran["db_peran"]));
 
@@ -90,6 +91,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } elseif (($dataAkun["status_akun"] ?? "Aktif") !== "Aktif") {
             $pesanGalat = "Akun ini berstatus nonaktif. Hubungi admin Puskesmas.";
         } else {
+            // Migrasi otomatis: hash lama (bcrypt/teks biasa) diganti Argon2id saat login berhasil
+            if (sandi_perlu_rehash($hashTersimpan)) {
+                $hashArgon = hash_sandi($pinInput);
+                $stmtRh = mysqli_prepare($conn, "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?");
+                if ($stmtRh) {
+                    mysqli_stmt_bind_param($stmtRh, "ss", $hashArgon, $dataAkun["id_akun"]);
+                    mysqli_stmt_execute($stmtRh);
+                    mysqli_stmt_close($stmtRh);
+                }
+            }
             session_regenerate_id(true);
             $_SESSION["id_akun"]      = (string) $dataAkun["id_akun"];
             $_SESSION["username"]     = (string) $dataAkun["username"];
