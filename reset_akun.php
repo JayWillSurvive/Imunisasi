@@ -1,6 +1,7 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
+require_once "kripto_sandi.php";
 wajib_peran(["Puskesmas"]);
 
 $peranAktif   = $_SESSION["peran"] ?? "";
@@ -47,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
     } elseif ($passwordBaru !== $konfirmasi) {
         $pesan = "Konfirmasi password tidak cocok.";
     } else {
-        $hashBaru = password_hash($passwordBaru, PASSWORD_DEFAULT);
+        $hashBaru = hash_sandi($passwordBaru);
         $stmtUpd = mysqli_prepare(
             $conn,
             "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?"
@@ -112,34 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <nav id="menu-samping" class="menu-samping">
-        <a href="index.php" class="menu-samping__item">
-          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
-        </a>
-        <a href="jadwal_kunjungan.php" class="menu-samping__item">
-          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
-        </a>
-        <a href="rekap_imunisasi.php" class="menu-samping__item">
-          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
-        </a>
-        <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
-          <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
-        </a>
-        <a href="kelola_akun.php" class="menu-samping__item aktif">
-          <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
-        </a>
-        <a href="audit_log.php" class="menu-samping__item">
-          <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
-        </a>
-        <a href="logout.php" class="menu-samping__item">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
-        </a>
-      </nav>
-
-      <div id="info-pengguna" class="shell__pengguna">
-        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
-        <small><?= htmlspecialchars($peranAktif) ?> · Semua Wilayah</small>
-      </div>
+      <?php $menuAktif = "kelola_akun.php"; require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">

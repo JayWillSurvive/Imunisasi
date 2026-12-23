@@ -7,7 +7,7 @@ $namaPengguna = $_SESSION["nama_lengkap"];
 $idAkunAktif = $_SESSION["id_akun"];
 $wilayahAkun = wilayah_akun();
 $lintasWilayah = $peranAktif === "Puskesmas";
-$bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan"], true);
+$bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 $pesan = $sukses = "";
 // "%" = semua wilayah (admin)
 $filter = $lintasWilayah ? "%" : $wilayahAkun;
@@ -100,44 +100,7 @@ foreach (q($conn, "SELECT t.id_tugas, a.nama $dari AND t.status_tugas IN ('Ditug
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <nav id="menu-samping" class="menu-samping">
-        <a href="index.php" class="menu-samping__item">
-          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
-        </a>
-        <?php if ($bisaTambahAnak): ?>
-          <a href="tambah_anak.php" class="menu-samping__item">
-            <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
-          </a>
-        <?php endif; ?>
-        <a href="jadwal_kunjungan.php" class="menu-samping__item aktif">
-          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
-        </a>
-        <a href="rekap_imunisasi.php" class="menu-samping__item">
-          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
-        </a>
-        <?php if ($peranAktif === "Puskesmas"): ?>
-          <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
-            <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
-          </a>
-          <a href="kelola_akun.php" class="menu-samping__item">
-            <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
-          </a>
-          <a href="audit_log.php" class="menu-samping__item">
-            <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
-          </a>
-        <?php endif; ?>
-        <a href="logout.php" class="menu-samping__item">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
-        </a>
-      </nav>
-
-      <div id="info-pengguna" class="shell__pengguna">
-        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
-        <small>
-          <?= htmlspecialchars($peranAktif) ?>
-          <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
-        </small>
-      </div>
+      <?php $menuAktif = "jadwal_kunjungan.php"; require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">

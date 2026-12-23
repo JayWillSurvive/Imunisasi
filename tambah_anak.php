@@ -1,7 +1,8 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
-wajib_peran(["Kader", "Ketua Kader", "Bidan"]);
+require_once "foto_kk.php";
+wajib_peran(["Kader", "Ketua Kader", "Bidan", "Puskesmas"]);
 
 $peranAktif   = $_SESSION["peran"] ?? "";
 $namaPengguna = $_SESSION["nama_lengkap"] ?? ($_SESSION["id_akun"] ?? "Petugas");
@@ -10,6 +11,7 @@ $wilayahAkun  = function_exists("wilayah_akun") ? wilayah_akun() : trim($_SESSIO
 
 $pesan  = "";
 $sukses = "";
+$idAnakBaru = "";
 
 $idAnakInput     = "";
 $namaAnakInput   = "";
@@ -35,6 +37,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $namaIbuInput    = trim($_POST["nama_ibu"] ?? "");
     $noWaAyahInput   = trim($_POST["no_wa_ayah"] ?? "");
     $noWaIbuInput    = trim($_POST["no_wa_ibu"] ?? "");
+
+    $noKk = preg_replace('/\s+/', "", (string) ($_POST["no_kk"] ?? ""));
+
+    $cekFoto = cek_foto_kk($_FILES["foto_kk"] ?? null);
+    $pathFoto = null;
 
     // mb_strlen jika ekstensi mbstring aktif, jika tidak pakai strlen
     $panjangTeks = function_exists("mb_strlen") ? "mb_strlen" : "strlen";
@@ -62,6 +69,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $pesan = "ID Anak maksimal 10 karakter (contoh: ANAK-1001).";
     } elseif (!ctype_digit($nikAnakInput) || strlen($nikAnakInput) < 16 || strlen($nikAnakInput) > 18) {
         $pesan = "NIK Anak harus berupa 16-18 digit angka.";
+    } elseif ($noKk !== "" && !preg_match('/^\d{16}$/', $noKk)) {
+        $pesan = "Nomor KK harus 16 digit angka.";
+    } elseif ($cekFoto !== null && $cekFoto !== "") {
+        $pesan = $cekFoto;
     } elseif (!in_array($jkInput, $jkValid, true)) {
         $pesan = "Jenis kelamin tidak valid.";
     } elseif (!in_array($statusAnakInput, $statusValid, true)) {
@@ -97,6 +108,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             );
             mysqli_stmt_execute($stmtAnak);
             mysqli_stmt_close($stmtAnak);
+
+            // Nomor KK dienkripsi AES-256-GCM sebelum disimpan
+            if ($noKk !== "") {
+                [$ct, $iv, $tag] = enkripsi_kk($noKk, $idAnakInput);
+                $stmtKk = mysqli_prepare($conn, "INSERT INTO kk_anak (id_anak, kk_cipher, kk_iv, kk_tag) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($stmtKk, "ssss", $idAnakInput, $ct, $iv, $tag);
+                mysqli_stmt_execute($stmtKk);
+                mysqli_stmt_close($stmtKk);
+            }
+
+            if ($cekFoto === "") {
+                $pathFoto = simpan_foto_kk($conn, $idAnakInput, $_FILES["foto_kk"]);
+            }
 
             if ($adaDataOrtu) {
                 // Kolom alamat & kontak_utama wajib di tabel orang_tua: alamat diisi "-", kontak utama ditentukan otomatis
@@ -151,7 +175,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             mysqli_commit($conn);
-            $sukses = "Data anak berhasil disimpan.";
+            $sukses = "Data anak " . $idAnakInput . " berhasil disimpan."
+                . " Nomor KK: " . ($noKk !== "" ? "tersimpan" : "belum diisi") . "."
+                . " Foto KK: " . ($pathFoto ? "tersimpan" : "belum diunggah") . ".";
+            $idAnakBaru = $idAnakInput;
             $idAnakInput   = "";
             $namaAnakInput = "";
             $tglLahirInput = "";
@@ -162,6 +189,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $noWaIbuInput  = "";
         } catch (Throwable $e) {
             mysqli_rollback($conn);
+            if ($pathFoto) {
+                unlink($pathFoto);
+            }
             if ($e instanceof mysqli_sql_exception && (int) $e->getCode() === 1062) {
                 $pesan = "ID Anak atau NIK sudah terdaftar di sistem.";
             } else {
@@ -201,31 +231,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <nav id="menu-samping" class="menu-samping">
-        <a href="index.php" class="menu-samping__item">
-          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
-        </a>
-        <a href="tambah_anak.php" class="menu-samping__item aktif">
-          <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
-        </a>
-        <a href="jadwal_kunjungan.php" class="menu-samping__item">
-          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
-        </a>
-        <a href="rekap_imunisasi.php" class="menu-samping__item">
-          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
-        </a>
-        <a href="logout.php" class="menu-samping__item">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
-        </a>
-      </nav>
-
-      <div id="info-pengguna" class="shell__pengguna">
-        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
-        <small>
-          <?= htmlspecialchars($peranAktif) ?>
-          <?= $wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "" ?>
-        </small>
-      </div>
+      <?php $menuAktif = "tambah_anak.php"; require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">
@@ -253,10 +259,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           <div class="alert alert-success mb-3" role="alert">
             <i class="bi bi-check-circle" aria-hidden="true"></i>
             <?= htmlspecialchars($sukses) ?>
+            <div class="mt-2">
+              <a href="daftar_anak.php?cari=<?= urlencode($idAnakBaru) ?>" class="alert-link">Lihat di Daftar Anak</a>
+              <?php if ($peranAktif === "Puskesmas" || $wilayahAkun !== ""): ?>
+                · <a href="verifikasi_kk.php?id=<?= urlencode($idAnakBaru) ?>" class="alert-link">Verifikasi KK</a>
+              <?php endif; ?>
+            </div>
           </div>
         <?php endif; ?>
 
-        <form method="POST" class="card p-4">
+        <form method="POST" enctype="multipart/form-data" class="card p-4">
           <p class="label-bagian">1. Data Anak</p>
           <div class="row g-3 mb-4">
             <div class="col-md-4">
@@ -285,6 +297,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="col-md-6">
               <label class="form-label" for="nik">NIK Anak</label>
               <input id="nik" type="text" name="nik" class="form-control" value="<?= htmlspecialchars($nikAnakInput) ?>" inputmode="numeric" minlength="16" maxlength="18" required placeholder="16-18 digit NIK">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="no_kk">Nomor KK (opsional)</label>
+              <input id="no_kk" type="text" name="no_kk" class="form-control" inputmode="numeric" pattern="\d{16}" maxlength="16" autocomplete="off" placeholder="16 digit nomor KK">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="foto_kk">Foto KK (opsional, JPG/PNG, maks. 2 MB)</label>
+              <input id="foto_kk" type="file" name="foto_kk" class="form-control" accept="image/jpeg,image/png">
             </div>
             <div class="col-md-6">
               <label class="form-label" for="status_anak">Status Pemantauan</label>

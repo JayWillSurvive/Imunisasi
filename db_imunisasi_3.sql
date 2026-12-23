@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 16, 2026 at 02:11 PM
+-- Generation Time: Dec 22, 2026 at 03:35 PM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.33
 
@@ -45,7 +45,7 @@ CREATE TABLE `akun_kader_bidan` (
 --
 
 INSERT INTO `akun_kader_bidan` (`id_akun`, `nama`, `role`, `username`, `password_hash`, `no_hp`, `kecamatan`, `kelurahan`, `id_wilayah`, `status_akun`) VALUES
-('BDN-0002', 'Eka Setiawan', 'Bidan', 'bdn0002', '$2y$10$ogOW.sZPIgH3aAiuf1.T8uwSB4OibK3l5J5S7KFEyaNJfOt7P/l4i', '08168795517', 'Tembalang', 'Kramas', NULL, 'Aktif'),
+('BDN-0002', 'Eka Setiawan', 'Bidan', 'bdn0002', '$argon2id$v=19$m=65536,t=3,p=1$dGpscmk4SWRXQ096c2ZpTg$QFKzQ2eh0S4qW/Ic7Dgb04IjNyomzmxDciftE7z++0E', '08168795517', 'Tembalang', 'Kramas', NULL, 'Aktif'),
 ('BDN-0004', 'Lala Setiawan', 'Bidan', 'bdn0004', '$2y$10$v9UrlCCIbAFQ91Ufqh1oF.Jfdk6WYNYE7MTL/t79Y5nI5dNa5e3X2', '08511776813', 'Tembalang', 'Mangunharjo', NULL, 'Aktif'),
 ('BDN-0006', 'Intan Hidayat', 'Bidan', 'bdn0006', '$2y$10$i3UL9sPJFMX5dhd9ixNcTungU4uBNTnZSOlczUKSRIDmNuIv/LEzi', '08255948637', 'Banyumanik', 'Pudakpayung', NULL, 'Aktif'),
 ('BDN-0008', 'Vina Maulana', 'Bidan', 'bdn0008', NULL, '08145229697', 'Banyumanik', 'Jabungan', NULL, 'Aktif'),
@@ -75,38 +75,38 @@ INSERT INTO `akun_kader_bidan` (`id_akun`, `nama`, `role`, `username`, `password
 ('BDN-0056', 'Gita Ramadhan', 'Bidan', 'bdn0056', NULL, '08867586914', 'Banyumanik', 'Pudakpayung', NULL, 'Aktif'),
 ('BDN-0058', 'Kirana Setiawan', 'Bidan', 'bdn0058', NULL, '08638803110', 'Banyumanik', 'Jabungan', NULL, 'Aktif'),
 ('BDN-0060', 'Oki Maulana', 'Bidan', 'bdn0060', NULL, '08967376376', 'Banyumanik', 'Srondol Wetan', NULL, 'Aktif'),
-('KDR-0001', 'Dafa Kurniawan', 'Kader', 'kdr0001', '$2y$10$3cQ7MFXjBF.Q5nL5HKoYfeWJUFbfsIwUhUw9y89YQQ5.o2ERJzriG', '08742880031', 'Tembalang', 'Bulusan', NULL, 'Aktif'),
-('KDR-0003', 'Putri Anggraini', 'Kader', 'kdr0003', NULL, '08246208098', 'Tembalang', 'Meteseh', NULL, 'Aktif'),
-('KDR-0005', 'Arga Pratama', 'Kader', 'kdr0005', NULL, '08757186268', 'Tembalang', 'Rowosari', NULL, 'Aktif'),
-('KDR-0007', 'Oki Nugroho', 'Kader', 'kdr0007', NULL, '08508576348', 'Banyumanik', 'Gedawang', NULL, 'Aktif'),
-('KDR-0009', 'Hesti Wulandari', 'Kader', 'kdr0009', NULL, '08411895865', 'Banyumanik', 'Srondol Kulon', NULL, 'Aktif'),
-('KDR-0011', 'Salsa Lestari', 'Kader', 'kdr0011', NULL, '08640334528', 'Pedurungan', 'Tlogosari Kulon', NULL, 'Aktif'),
-('KDR-0013', 'Farhan Permata', 'Kader', 'kdr0013', NULL, '08289909012', 'Pedurungan', 'Muktiharjo Kidul', NULL, 'Aktif'),
-('KDR-0015', 'Maya Pratama', 'Kader', 'kdr0015', NULL, '08268247936', 'Pedurungan', 'Palebon', NULL, 'Aktif'),
-('KDR-0017', 'Intan Ramadhan', 'Kader', 'kdr0017', NULL, '08753379081', 'Genuk', 'Gebangsari', NULL, 'Aktif'),
-('KDR-0019', 'Eka Setiawan', 'Kader', 'kdr0019', NULL, '08620431414', 'Genuk', 'Trimulyo', NULL, 'Aktif'),
-('KDR-0021', 'Kirana Wijaya', 'Kader', 'kdr0021', NULL, '08193667677', 'Semarang Barat', 'Kembangarum', NULL, 'Aktif'),
-('KDR-0023', 'Dafa Permata', 'Kader', 'kdr0023', NULL, '08453065903', 'Semarang Barat', 'Ngemplak Simongan', NULL, 'Aktif'),
-('KDR-0025', 'Bima Lestari', 'Kader', 'kdr0025', NULL, '08733002404', 'Semarang Barat', 'Gisikdrono', NULL, 'Aktif'),
-('KDR-0027', 'Joko Setiawan', 'Kader', 'kdr0027', NULL, '08971198351', 'Tembalang', 'Kramas', NULL, 'Aktif'),
-('KDR-0029', 'Jihan Lestari', 'Kader', 'kdr0029', NULL, '08524736184', 'Tembalang', 'Mangunharjo', NULL, 'Aktif'),
-('KDR-0031', 'Hana Kurniawan', 'Kader', 'kdr0031', NULL, '08720184382', 'Banyumanik', 'Pudakpayung', NULL, 'Aktif'),
-('KDR-0033', 'Oki Maulana', 'Kader', 'kdr0033', NULL, '08259852600', 'Banyumanik', 'Jabungan', NULL, 'Aktif'),
-('KDR-0035', 'Gita Pratama', 'Kader', 'kdr0035', NULL, '08701430213', 'Banyumanik', 'Srondol Wetan', NULL, 'Aktif'),
-('KDR-0037', 'Fajar Wijaya', 'Kader', 'kdr0037', NULL, '08558247594', 'Pedurungan', 'Tlogosari Wetan', NULL, 'Aktif'),
-('KDR-0039', 'Ilham Nugroho', 'Kader', 'kdr0039', NULL, '08349737342', 'Pedurungan', 'Gemah', NULL, 'Aktif'),
-('KDR-0041', 'Eka Ramadhan', 'Kader', 'kdr0041', NULL, '08406366954', 'Genuk', 'Genuksari', NULL, 'Aktif'),
-('KDR-0043', 'Maya Nugroho', 'Kader', 'kdr0043', NULL, '08491757446', 'Genuk', 'Muktiharjo Lor', NULL, 'Aktif'),
-('KDR-0045', 'Bella Nugroho', 'Kader', 'kdr0045', NULL, '08276445721', 'Genuk', 'Banjardowo', NULL, 'Aktif'),
-('KDR-0047', 'Tio Setiawan', 'Kader', 'kdr0047', NULL, '08967198223', 'Semarang Barat', 'Manyaran', NULL, 'Aktif'),
-('KDR-0049', 'Elin Nugroho', 'Kader', 'kdr0049', NULL, '08198980843', 'Semarang Barat', 'Tambakharjo', NULL, 'Aktif'),
-('KDR-0051', 'Vina Ramadhan', 'Kader', 'kdr0051', NULL, '08467589017', 'Tembalang', 'Bulusan', NULL, 'Aktif'),
-('KDR-0053', 'Fajar Sari', 'Kader', 'kdr0053', NULL, '08344000442', 'Tembalang', 'Meteseh', NULL, 'Aktif'),
-('KDR-0055', 'Fajar Hidayat', 'Kader', 'kdr0055', NULL, '08782836592', 'Tembalang', 'Rowosari', NULL, 'Aktif'),
-('KDR-0057', 'Lala Maulana', 'Kader', 'kdr0057', NULL, '08859587627', 'Banyumanik', 'Gedawang', NULL, 'Aktif'),
-('KDR-0059', 'Bima Pratama', 'Kader', 'kdr0059', NULL, '08583713629', 'Banyumanik', 'Srondol Kulon', NULL, 'Aktif'),
-('KTK-0001', 'Ketua Kader Uji', 'Ketua Kader', 'ktk0001', '$2y$10$J9ylxK.SXeOetmMNBj1qXu8Xl7RbtezkXMOTtUz/dY7.BtNtN8M6K', '-', 'Tembalang', 'Bulusan', NULL, 'Aktif'),
-('PKM-0001', 'Admin Puskesmas', 'Puskesmas', 'pkm0001', '$2y$10$mjMQIUJ0kCpcyTJTngNc9OPZ7vNSUDvm8WjZ/x0CFiF8Zf.xma1T.', '-', 'Semarang', '-', NULL, 'Aktif');
+('KDR-0001', 'Dafa Kurniawan', 'Kader', 'kdr0001', '$argon2id$v=19$m=65536,t=3,p=1$MmlqUW15dFFSaWZBNEM0Rw$TJl2k9CV7rd4pHYc4NIenVe8llZG9ASAT64A5KejcF0', '08742880031', 'Tembalang', 'Bulusan', 'WIL-0001', 'Aktif'),
+('KDR-0003', 'Putri Anggraini', 'Kader', 'kdr0003', NULL, '08246208098', 'Tembalang', 'Meteseh', 'WIL-0252', 'Aktif'),
+('KDR-0005', 'Arga Pratama', 'Kader', 'kdr0005', NULL, '08757186268', 'Tembalang', 'Rowosari', 'WIL-0433', 'Aktif'),
+('KDR-0007', 'Oki Nugroho', 'Kader', 'kdr0007', NULL, '08508576348', 'Banyumanik', 'Gedawang', 'WIL-0601', 'Aktif'),
+('KDR-0009', 'Hesti Wulandari', 'Kader', 'kdr0009', NULL, '08411895865', 'Banyumanik', 'Srondol Kulon', 'WIL-0883', 'Aktif'),
+('KDR-0011', 'Salsa Lestari', 'Kader', 'kdr0011', NULL, '08640334528', 'Pedurungan', 'Tlogosari Kulon', 'WIL-1045', 'Aktif'),
+('KDR-0013', 'Farhan Permata', 'Kader', 'kdr0013', NULL, '08289909012', 'Pedurungan', 'Muktiharjo Kidul', 'WIL-1209', 'Aktif'),
+('KDR-0015', 'Maya Pratama', 'Kader', 'kdr0015', NULL, '08268247936', 'Pedurungan', 'Palebon', 'WIL-1444', 'Aktif'),
+('KDR-0017', 'Intan Ramadhan', 'Kader', 'kdr0017', NULL, '08753379081', 'Genuk', 'Gebangsari', 'WIL-1610', 'Aktif'),
+('KDR-0019', 'Eka Setiawan', 'Kader', 'kdr0019', NULL, '08620431414', 'Genuk', 'Trimulyo', 'WIL-1810', 'Aktif'),
+('KDR-0021', 'Kirana Wijaya', 'Kader', 'kdr0021', NULL, '08193667677', 'Semarang Barat', 'Kembangarum', 'WIL-2080', 'Aktif'),
+('KDR-0023', 'Dafa Permata', 'Kader', 'kdr0023', NULL, '08453065903', 'Semarang Barat', 'Ngemplak Simongan', 'WIL-2241', 'Aktif'),
+('KDR-0025', 'Bima Lestari', 'Kader', 'kdr0025', NULL, '08733002404', 'Semarang Barat', 'Gisikdrono', 'WIL-2418', 'Aktif'),
+('KDR-0027', 'Joko Setiawan', 'Kader', 'kdr0027', NULL, '08971198351', 'Tembalang', 'Kramas', 'WIL-0152', 'Aktif'),
+('KDR-0029', 'Jihan Lestari', 'Kader', 'kdr0029', NULL, '08524736184', 'Tembalang', 'Mangunharjo', 'WIL-0368', 'Aktif'),
+('KDR-0031', 'Hana Kurniawan', 'Kader', 'kdr0031', NULL, '08720184382', 'Banyumanik', 'Pudakpayung', 'WIL-0526', 'Aktif'),
+('KDR-0033', 'Oki Maulana', 'Kader', 'kdr0033', NULL, '08259852600', 'Banyumanik', 'Jabungan', 'WIL-0714', 'Aktif'),
+('KDR-0035', 'Gita Pratama', 'Kader', 'kdr0035', NULL, '08701430213', 'Banyumanik', 'Srondol Wetan', 'WIL-0901', 'Aktif'),
+('KDR-0037', 'Fajar Wijaya', 'Kader', 'kdr0037', NULL, '08558247594', 'Pedurungan', 'Tlogosari Wetan', 'WIL-1164', 'Aktif'),
+('KDR-0039', 'Ilham Nugroho', 'Kader', 'kdr0039', NULL, '08349737342', 'Pedurungan', 'Gemah', 'WIL-1307', 'Aktif'),
+('KDR-0041', 'Eka Ramadhan', 'Kader', 'kdr0041', NULL, '08406366954', 'Genuk', 'Genuksari', 'WIL-1525', 'Aktif'),
+('KDR-0043', 'Maya Nugroho', 'Kader', 'kdr0043', NULL, '08491757446', 'Genuk', 'Muktiharjo Lor', 'WIL-1723', 'Aktif'),
+('KDR-0045', 'Bella Nugroho', 'Kader', 'kdr0045', NULL, '08276445721', 'Genuk', 'Banjardowo', 'WIL-1928', 'Aktif'),
+('KDR-0047', 'Tio Setiawan', 'Kader', 'kdr0047', NULL, '08967198223', 'Semarang Barat', 'Manyaran', 'WIL-2196', 'Aktif'),
+('KDR-0049', 'Elin Nugroho', 'Kader', 'kdr0049', NULL, '08198980843', 'Semarang Barat', 'Tambakharjo', 'WIL-2376', 'Aktif'),
+('KDR-0051', 'Vina Ramadhan', 'Kader', 'kdr0051', NULL, '08467589017', 'Tembalang', 'Bulusan', 'WIL-0012', 'Aktif'),
+('KDR-0053', 'Fajar Sari', 'Kader', 'kdr0053', NULL, '08344000442', 'Tembalang', 'Meteseh', 'WIL-0297', 'Aktif'),
+('KDR-0055', 'Fajar Hidayat', 'Kader', 'kdr0055', NULL, '08782836592', 'Tembalang', 'Rowosari', 'WIL-0413', 'Aktif'),
+('KDR-0057', 'Lala Maulana', 'Kader', 'kdr0057', NULL, '08859587627', 'Banyumanik', 'Gedawang', 'WIL-0602', 'Aktif'),
+('KDR-0059', 'Bima Pratama', 'Kader', 'kdr0059', NULL, '08583713629', 'Banyumanik', 'Srondol Kulon', 'WIL-0837', 'Aktif'),
+('KTK-0001', 'Ketua Kader Uji', 'Ketua Kader', 'ktk0001', '$argon2id$v=19$m=65536,t=3,p=1$RmZlTmxSazRXMjZ0WjVLLw$MyXhEDMlb8z23layG3jgVVGnrG6X0alOsu1bxFGcPDE', '-', 'Tembalang', 'Bulusan', NULL, 'Aktif'),
+('PKM-0001', 'Admin Puskesmas', 'Puskesmas', 'pkm0001', '$argon2id$v=19$m=65536,t=3,p=1$L1ZxL2xwM25qdkhSU21GUg$8+H/CgpgUcTCQ1pA1kKiqyofxJpuTqBsdthogpmVVs0', '-', 'Semarang', '-', NULL, 'Aktif');
 
 -- --------------------------------------------------------
 
@@ -1130,7 +1130,12 @@ INSERT INTO `anak` (`id_anak`, `nama`, `jenis_kelamin`, `tanggal_lahir`, `nik`, 
 ('ANAK-0998', 'Putri Wulandari', 'Laki-laki', '2024-03-26', '999999196346885992', 'WIL-1086', 'Aktif'),
 ('ANAK-0999', 'Tio Permata', 'Perempuan', '2023-06-06', '999999158370228805', 'WIL-2148', 'Aktif');
 INSERT INTO `anak` (`id_anak`, `nama`, `jenis_kelamin`, `tanggal_lahir`, `nik`, `id_wilayah`, `status_anak`) VALUES
-('ANAK-1000', 'Bella Kurniawan', 'Perempuan', '2023-10-25', '999999213345927529', 'WIL-2398', 'Aktif');
+('ANAK-1000', 'Bella Kurniawan', 'Perempuan', '2023-10-25', '999999213345927529', 'WIL-2398', 'Aktif'),
+('ANAK-1004', 'serihjfgnKWEJ NBBkf jwheflkweuajE', 'Perempuan', '2026-08-05', '9876787654567843', 'WIL-0001', 'Aktif'),
+('ANAK-1005', 'Tejo', 'Laki-laki', '2026-12-04', '1234567890123456', 'WIL-0001', 'Aktif'),
+('ANAK-1009', 'dwdawd', 'Laki-laki', '2026-12-08', '1111111111111111', 'WIL-0001', 'Aktif'),
+('ANAK-1069', 'Jamal', 'Perempuan', '2026-12-02', '123312123123123312', 'WIL-0006', 'Aktif'),
+('ANAK-1170', 'Jamaludin', 'Perempuan', '2026-12-17', '564564655745673546', 'WIL-0006', 'Aktif');
 
 -- --------------------------------------------------------
 
@@ -1185,7 +1190,50 @@ INSERT INTO `audit_log` (`id_log`, `waktu`, `id_akun`, `aksi`, `nama_tabel`, `id
 (29, '2026-12-16 02:58:51', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '192.168.42.218'),
 (30, '2026-12-16 03:01:47', 'PKM-0001', 'UPDATE', 'akun_kader_bidan', 'KTK-0001', 'Reset password akun: ktk0001', '192.168.42.218'),
 (31, '2026-12-16 03:02:19', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '192.168.42.221'),
-(32, '2026-12-16 03:02:34', 'BDN-0002', 'LOGIN', 'akun_kader_bidan', 'BDN-0002', 'Login berhasil ke sistem KANCIL (Bidan)', '192.168.42.227');
+(32, '2026-12-16 03:02:34', 'BDN-0002', 'LOGIN', 'akun_kader_bidan', 'BDN-0002', 'Login berhasil ke sistem KANCIL (Bidan)', '192.168.42.227'),
+(33, '2026-12-16 14:16:57', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '192.168.1.6'),
+(34, '2026-12-16 14:23:54', 'PKM-0001', 'LOGOUT', 'akun_kader_bidan', 'PKM-0001', 'Keluar dari sistem: Admin Puskesmas', '192.168.1.6'),
+(35, '2026-12-16 14:31:46', 'KDR-0001', 'LOGIN', 'akun_kader_bidan', 'KDR-0001', 'Login berhasil ke sistem KANCIL (Kader)', '192.168.1.6'),
+(36, '2026-12-16 21:46:09', 'KDR-0001', 'LOGIN', 'akun_kader_bidan', 'KDR-0001', 'Login berhasil ke sistem KANCIL (Kader)', '192.168.1.6'),
+(37, '2026-12-16 22:07:49', 'KDR-0001', 'LOGOUT', 'akun_kader_bidan', 'KDR-0001', 'Keluar dari sistem: Dafa Kurniawan', '192.168.1.6'),
+(38, '2026-12-16 22:08:58', 'KTK-0001', 'LOGIN', 'akun_kader_bidan', 'KTK-0001', 'Login berhasil ke sistem KANCIL (Ketua Kader)', '192.168.1.6'),
+(39, '2026-12-16 22:10:10', 'KTK-0001', 'LOGOUT', 'akun_kader_bidan', 'KTK-0001', 'Keluar dari sistem: Ketua Kader Uji', '192.168.1.6'),
+(40, '2026-12-16 22:10:33', 'BDN-0002', 'LOGIN', 'akun_kader_bidan', 'BDN-0002', 'Login berhasil ke sistem KANCIL (Bidan)', '192.168.1.6'),
+(41, '2026-12-16 22:13:46', 'BDN-0002', 'LOGOUT', 'akun_kader_bidan', 'BDN-0002', 'Keluar dari sistem: Eka Setiawan', '192.168.1.6'),
+(42, '2026-12-16 22:14:03', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '192.168.1.6'),
+(43, '2026-12-21 01:39:33', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '192.168.18.52'),
+(44, '2026-12-21 13:14:25', 'KDR-0001', 'LOGIN', 'akun_kader_bidan', 'KDR-0001', 'Login berhasil ke sistem KANCIL (Kader)', '192.168.18.52'),
+(45, '2026-12-21 13:17:16', 'KDR-0001', 'INSERT', 'anak', 'ANAK-1004', 'Tambah data anak: serihjfgnKWEJ NBBkf jwheflkweuajE (WIL-0001)', '192.168.18.52'),
+(46, '2026-12-21 13:19:44', 'KDR-0001', 'LOGOUT', 'akun_kader_bidan', 'KDR-0001', 'Keluar dari sistem: Dafa Kurniawan', '192.168.18.52'),
+(47, '2026-12-21 13:21:32', 'KDR-0001', 'LOGIN', 'akun_kader_bidan', 'KDR-0001', 'Login berhasil ke sistem KANCIL (Kader)', '192.168.18.52'),
+(48, '2026-12-21 13:24:17', 'KDR-0001', 'INSERT', 'anak', 'ANAK-1005', 'Tambah data anak: Tejo (WIL-0001)', '192.168.18.52'),
+(49, '2026-12-21 13:26:28', 'KDR-0001', 'LOGOUT', 'akun_kader_bidan', 'KDR-0001', 'Keluar dari sistem: Dafa Kurniawan', '192.168.18.52'),
+(50, '2026-12-21 13:26:55', 'KTK-0001', 'LOGIN', 'akun_kader_bidan', 'KTK-0001', 'Login berhasil ke sistem KANCIL (Ketua Kader)', '192.168.18.52'),
+(51, '2026-12-21 13:27:57', 'KTK-0001', 'INSERT', 'tugas_kader', 'TGS-261221132757-39', 'Bagi tugas \'Sweeping Imunisasi\' kepada kader KDR-0025 di wilayah WIL-0010', '192.168.18.52'),
+(52, '2026-12-21 13:28:03', 'KTK-0001', 'UPDATE', 'tugas_kader', 'TGS-261221132757-39', 'Ubah status tugas TGS-261221132757-39 menjadi \'Ditugaskan\'', '192.168.18.52'),
+(53, '2026-12-21 13:28:34', 'KTK-0001', 'LOGOUT', 'akun_kader_bidan', 'KTK-0001', 'Keluar dari sistem: Ketua Kader Uji', '192.168.18.52'),
+(54, '2026-12-21 13:33:44', 'KDR-0001', 'LOGIN', 'akun_kader_bidan', 'KDR-0001', 'Login berhasil ke sistem KANCIL (Kader)', '192.168.18.52'),
+(55, '2026-12-21 13:35:11', 'KDR-0001', 'INSERT', 'anak', 'ANAK-1009', 'Tambah data anak: dwdawd (WIL-0001)', '192.168.18.52'),
+(56, '2026-12-21 13:36:10', 'KDR-0001', 'LOGOUT', 'akun_kader_bidan', 'KDR-0001', 'Keluar dari sistem: Dafa Kurniawan', '192.168.18.52'),
+(57, '2026-12-21 13:36:21', 'KTK-0001', 'LOGIN', 'akun_kader_bidan', 'KTK-0001', 'Login berhasil ke sistem KANCIL (Ketua Kader)', '192.168.18.52'),
+(58, '2026-12-21 13:36:46', 'KTK-0001', 'INSERT', 'tugas_kader', 'TGS-261221133646-22', 'Bagi tugas \'Sweeping Imunisasi\' kepada kader KDR-0025 di wilayah WIL-0001', '192.168.18.52'),
+(59, '2026-12-21 13:36:49', 'KTK-0001', 'UPDATE', 'tugas_kader', 'TGS-261221133646-22', 'Ubah status tugas TGS-261221133646-22 menjadi \'Ditugaskan\'', '192.168.18.52'),
+(60, '2026-12-21 13:37:04', 'KTK-0001', 'LOGOUT', 'akun_kader_bidan', 'KTK-0001', 'Keluar dari sistem: Ketua Kader Uji', '192.168.18.52'),
+(61, '2026-12-22 13:06:00', 'KTK-0001', 'LOGIN', 'akun_kader_bidan', 'KTK-0001', 'Login berhasil ke sistem KANCIL (Ketua Kader)', '192.168.18.52'),
+(62, '2026-12-22 13:06:28', 'KTK-0001', 'LOGOUT', 'akun_kader_bidan', 'KTK-0001', 'Keluar dari sistem: Ketua Kader Uji', '192.168.18.52'),
+(63, '2026-12-22 13:06:38', 'KTK-0001', 'LOGIN', 'akun_kader_bidan', 'KTK-0001', 'Login berhasil ke sistem KANCIL (Ketua Kader)', '192.168.18.52'),
+(64, '2026-12-22 13:45:57', 'KDR-0001', 'LOGIN', 'akun_kader_bidan', 'KDR-0001', 'Login berhasil ke sistem KANCIL (Kader)', '192.168.18.52'),
+(65, '2026-12-22 15:07:40', 'KDR-0001', 'LOGOUT', 'akun_kader_bidan', 'KDR-0001', 'Keluar dari sistem: Dafa Kurniawan', '192.168.18.52'),
+(66, '2026-12-22 15:08:05', 'BDN-0002', 'LOGIN', 'akun_kader_bidan', 'BDN-0002', 'Login berhasil ke sistem KANCIL (Bidan)', '192.168.18.52'),
+(67, '2026-12-22 15:10:33', 'BDN-0002', 'INSERT', 'anak', 'ANAK-1069', 'Tambah data anak: Jamal (WIL-0006)', '192.168.18.52'),
+(68, '2026-12-22 15:18:47', 'BDN-0002', 'LOGOUT', 'akun_kader_bidan', 'BDN-0002', 'Keluar dari sistem: Eka Setiawan', '192.168.18.52'),
+(69, '2026-12-22 15:19:02', 'BDN-0002', 'LOGIN', 'akun_kader_bidan', 'BDN-0002', 'Login berhasil ke sistem KANCIL (Bidan)', '192.168.18.52'),
+(70, '2026-12-22 15:24:38', 'BDN-0002', 'INSERT', 'anak', 'ANAK-1170', 'Tambah data anak: Jamaludin (WIL-0006)', '192.168.18.52'),
+(71, '2026-12-22 15:25:58', 'BDN-0002', 'LOGOUT', 'akun_kader_bidan', 'BDN-0002', 'Keluar dari sistem: Eka Setiawan', '192.168.18.52'),
+(72, '2026-12-22 15:26:09', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '192.168.18.52'),
+(73, '2026-12-22 15:31:01', 'PKM-0001', 'LOGIN', 'akun_kader_bidan', 'PKM-0001', 'Login berhasil ke sistem KANCIL (Puskesmas)', '::1'),
+(74, '2026-12-22 15:32:31', 'PKM-0001', 'LIHAT', 'kk_foto', 'ANAK-1170', 'Buka foto KK', '::1'),
+(75, '2026-12-22 15:32:57', 'PKM-0001', 'LIHAT', 'kk_foto', 'ANAK-1170', 'Buka foto KK', '::1');
 
 -- --------------------------------------------------------
 
@@ -1360,6 +1408,50 @@ INSERT INTO `jenis_vaksin` (`id_vaksin`, `nama_vaksin`, `jenis_vaksin`, `jadwal_
 ('VAC-010', 'IPV', 'IPV', '4 bulan', 4),
 ('VAC-011', 'MR 1', 'MR', '9 bulan', 9),
 ('VAC-012', 'MR 2', 'MR', '18 bulan', 18);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `kk_anak`
+--
+
+CREATE TABLE `kk_anak` (
+  `id_anak` varchar(10) NOT NULL,
+  `kk_cipher` varchar(64) NOT NULL,
+  `kk_iv` char(16) NOT NULL,
+  `kk_tag` char(24) NOT NULL,
+  `gagal` tinyint NOT NULL DEFAULT '0',
+  `terkunci_sampai` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `kk_anak`
+--
+
+INSERT INTO `kk_anak` (`id_anak`, `kk_cipher`, `kk_iv`, `kk_tag`, `gagal`, `terkunci_sampai`) VALUES
+('ANAK-1069', '/dGiM3RYzWcTPghE1fqwng==', 'Rs74TVjRdkq7L0aL', 'E/OVVruznT9+yQSag3qR0g==', 0, NULL),
+('ANAK-1170', 'nRgLt45smJxMxvvE0Qk/lA==', 'dFs43I/gpDQcJbNJ', 'DU3oeAZCAtod5ChNxU5dqA==', 0, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `kk_foto`
+--
+
+CREATE TABLE `kk_foto` (
+  `id_anak` varchar(10) NOT NULL,
+  `nama_file` char(36) NOT NULL,
+  `mime` varchar(20) NOT NULL,
+  `iv` char(16) NOT NULL,
+  `tag` char(24) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `kk_foto`
+--
+
+INSERT INTO `kk_foto` (`id_anak`, `nama_file`, `mime`, `iv`, `tag`) VALUES
+('ANAK-1170', '5b492d0fe10ee3e0f0f4e8c711725412.enc', 'image/png', 'Bjfk/eT64phenfny', '9ezSIcvH9z0xpz+UGTPLoA==');
 
 -- --------------------------------------------------------
 
@@ -3004,7 +3096,12 @@ INSERT INTO `orang_tua` (`id_orang_tua`, `id_anak`, `nama_ayah`, `nama_ibu`, `no
 ('ORTU-0997', 'ANAK-0997', 'Kirana Sari', 'Hana Saputra', '628733383062', '628457989776', 'RT 06/RW 09, Tlogosari Wetan', 'Ibu'),
 ('ORTU-0998', 'ANAK-0998', 'Tio Sari', 'Cahya Lestari', '628124510577', '628723386024', 'RT 09/RW 06, Tlogosari Kulon', 'Ibu'),
 ('ORTU-0999', 'ANAK-0999', 'Hesti Wijaya', 'Galih Ramadhan', '628826768867', '628821353030', 'RT 05/RW 08, Manyaran', 'Ibu'),
-('ORTU-1000', 'ANAK-1000', 'Bima Lestari', 'Oki Wulandari', '628307877427', '628557498333', 'RT 10/RW 08, Tambakharjo', 'Ibu');
+('ORTU-1000', 'ANAK-1000', 'Bima Lestari', 'Oki Wulandari', '628307877427', '628557498333', 'RT 10/RW 08, Tambakharjo', 'Ibu'),
+('ORTU-1001', 'ANAK-1004', 'Barong', 'Ibu', '0863236482346', '9238745687263', '-', 'Ibu'),
+('ORTU-1002', 'ANAK-1005', 'oiui', 'mamah', '38274029834', '19237819238789', '-', 'Ibu'),
+('ORTU-1003', 'ANAK-1009', 'hhhh', 'hdhf', '234131231244123', '42352345123452', '-', 'Ibu'),
+('ORTU-1004', 'ANAK-1069', 'JAmilah', 'Kamal', '412313241234345', '352352345132423', '-', 'Ibu'),
+('ORTU-1005', 'ANAK-1170', 'Jamalimilah', 'Kamaludin', '412313241234345', '352352345132423', '-', 'Ibu');
 
 -- --------------------------------------------------------
 
@@ -16096,6 +16193,14 @@ CREATE TABLE `tugas_kader` (
   `dibuat_oleh` varchar(10) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Dumping data for table `tugas_kader`
+--
+
+INSERT INTO `tugas_kader` (`id_tugas`, `id_kader`, `id_wilayah`, `jenis_tugas`, `tanggal_target`, `status_tugas`, `catatan`, `dibuat_oleh`) VALUES
+('TGS-261221132757-39', 'KDR-0025', 'WIL-0010', 'Sweeping Imunisasi', '2026-12-02', 'Ditugaskan', 'fokus sweeping', 'KTK-0001'),
+('TGS-261221133646-22', 'KDR-0025', 'WIL-0001', 'Sweeping Imunisasi', '2026-12-21', 'Ditugaskan', 'fokus sweeping', 'KTK-0001');
+
 -- --------------------------------------------------------
 
 --
@@ -19471,6 +19576,18 @@ ALTER TABLE `jenis_vaksin`
   ADD PRIMARY KEY (`id_vaksin`);
 
 --
+-- Indexes for table `kk_anak`
+--
+ALTER TABLE `kk_anak`
+  ADD PRIMARY KEY (`id_anak`);
+
+--
+-- Indexes for table `kk_foto`
+--
+ALTER TABLE `kk_foto`
+  ADD PRIMARY KEY (`id_anak`);
+
+--
 -- Indexes for table `kunjungan_kader`
 --
 ALTER TABLE `kunjungan_kader`
@@ -19539,7 +19656,7 @@ ALTER TABLE `wilayah`
 -- AUTO_INCREMENT for table `audit_log`
 --
 ALTER TABLE `audit_log`
-  MODIFY `id_log` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id_log` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=76;
 
 -- --------------------------------------------------------
 
@@ -19596,6 +19713,18 @@ ALTER TABLE `jadwal_kunjungan`
 --
 ALTER TABLE `jadwal_posyandu`
   ADD CONSTRAINT `fk_jadwal_pj` FOREIGN KEY (`penanggung_jawab`) REFERENCES `akun_kader_bidan` (`id_akun`);
+
+--
+-- Constraints for table `kk_anak`
+--
+ALTER TABLE `kk_anak`
+  ADD CONSTRAINT `fk_kk_anak` FOREIGN KEY (`id_anak`) REFERENCES `anak` (`id_anak`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `kk_foto`
+--
+ALTER TABLE `kk_foto`
+  ADD CONSTRAINT `fk_kk_foto` FOREIGN KEY (`id_anak`) REFERENCES `anak` (`id_anak`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `kunjungan_kader`
