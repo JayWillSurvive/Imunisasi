@@ -3,9 +3,9 @@ require_once "koneksi.php";
 require_once "auth_guard.php";
 wajib_login();
 
-$peranAktif    =$_SESSION["peran"] ?? "";
+$peranAktif    = $_SESSION["peran"] ?? "";
 $namaPengguna  = $_SESSION["nama_lengkap"] ?? ($_SESSION["id_akun"] ?? "Petugas");
-$idAkun        =$_SESSION["id_akun"] ?? "";
+$idAkun        = $_SESSION["id_akun"] ?? "";
 $wilayahAkun   = function_exists("wilayah_akun") ? wilayah_akun() : trim($_SESSION["id_wilayah"] ?? "");
 $lintasWilayah = ($peranAktif === "Puskesmas");
 $cari          = trim($_GET["cari"] ?? "");
@@ -16,47 +16,46 @@ $bisaEditAnak   = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
 $sql = "SELECT a.id_anak, a.nama, a.jenis_kelamin, a.tanggal_lahir, a.id_wilayah, a.status_anak
         FROM anak a
         WHERE 1=1";
-$params = [];$types  = "";
+$params = [];
+$types  = "";
 
-if (!$lintasWilayah &&$wilayahAkun !== "") {
-    $sql .= " AND (a.id_wilayah = ? OR a.id_wilayah IN (
+if (!$lintasWilayah && $wilayahAkun !== "") {
+  $sql .= " AND (a.id_wilayah = ? OR a.id_wilayah IN (
                 SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?
               ))";
-    $params[] =$wilayahAkun;
-    $params[] =$wilayahAkun;
-    $types   .= "ss";
+  $params[] = $wilayahAkun;
+  $params[] = $wilayahAkun;
+  $types   .= "ss";
 }
 
 if ($cari !== "") {
-    $sql .= " AND (a.id_anak LIKE ? OR a.nama LIKE ? OR COALESCE(a.id_wilayah, '') LIKE ?)";
-<<<<<<< HEAD
-    $like = "%" . $cari . "%";
-=======
-    $like = "\%" . $cari . "%";
->>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
-    $params[] =$like;
-    $params[] =$like;
-    $params[] =$like;
-    $types   .= "sss";
+  $sql .= " AND (a.id_anak LIKE ? OR a.nama LIKE ? OR COALESCE(a.id_wilayah, '') LIKE ?)";
+  $like = "%" . $cari . "%";
+  $params[] = $like;
+  $params[] = $like;
+  $params[] = $like;
+  $types   .= "sss";
 }
 
 $sql .= " ORDER BY a.id_anak ASC";
 
-$daftarAnak = [];$stmt = mysqli_prepare($conn,$sql);
+$daftarAnak = [];
+$stmt = mysqli_prepare($conn, $sql);
 if ($stmt) {
-    if ($types !== "") {
-        mysqli_stmt_bind_param($stmt, $types, ...$params);
-    }
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    while ($res && ($row = mysqli_fetch_assoc($res))) {
-        $daftarAnak[] =$row;
-    }
-    mysqli_stmt_close($stmt);
+  if ($types !== "") {
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+  }
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+  while ($res && ($row = mysqli_fetch_assoc($res))) {
+    $daftarAnak[] = $row;
+  }
+  mysqli_stmt_close($stmt);
 }
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -66,6 +65,7 @@ if ($stmt) {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" id="sidebar-kancil" aria-label="Navigasi utama">
@@ -74,51 +74,8 @@ if ($stmt) {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-<<<<<<< HEAD
-      <?php $menuAktif = "daftar_anak.php"; require __DIR__ . "/menu_samping.php"; ?>
-=======
-      <nav id="menu-samping" class="menu-samping">
-        <a href="index.php" class="menu-samping__item">
-          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
-        </a>
-        <?php if ($bisaTambahAnak): ?>
-          <a href="tambah_anak.php" class="menu-samping__item">
-            <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
-          </a>
-        <?php endif; ?>
-        <a href="jadwal_kunjungan.php" class="menu-samping__item">
-          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
-        </a>
-        <a href="daftar_anak.php" class="menu-samping__item aktif" aria-current="page">
-          <i class="bi bi-people" aria-hidden="true"></i> <span>Daftar Anak</span>
-        </a>
-        <a href="rekap_imunisasi.php" class="menu-samping__item">
-          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
-        </a>
-        <?php if ($peranAktif === "Puskesmas"): ?>
-          <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
-            <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
-          </a>
-          <a href="kelola_akun.php" class="menu-samping__item">
-            <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
-          </a>
-          <a href="audit_log.php" class="menu-samping__item">
-            <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
-          </a>
-        <?php endif; ?>
-        <a href="logout.php" class="menu-samping__item">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
-        </a>
-      </nav>
-
-      <div id="info-pengguna" class="shell__pengguna">
-        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
-        <small>
-          <?= htmlspecialchars($peranAktif) ?>
-          <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
-        </small>
-      </div>
->>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
+      <?php $menuAktif = "daftar_anak.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="backdrop-sidebar" id="backdrop-sidebar"></div>
@@ -174,7 +131,7 @@ if ($stmt) {
                     <td colspan="7" class="text-center teks-redup py-4">Tidak ada data anak.</td>
                   </tr>
                 <?php else: ?>
-                  <?php foreach ($daftarAnak as$anak): ?>
+                  <?php foreach ($daftarAnak as $anak): ?>
                     <tr>
                       <td><?= htmlspecialchars($anak["id_anak"]) ?></td>
                       <td><strong><?= htmlspecialchars($anak["nama"]) ?></strong></td>
@@ -188,14 +145,11 @@ if ($stmt) {
                             Edit
                           </a>
                         <?php endif; ?>
-<<<<<<< HEAD
                         <?php if ($lintasWilayah || ($wilayahAkun !== "" && $wilayahAkun === (string) $anak["id_wilayah"])): ?>
                           <a href="verifikasi_kk.php?id=<?= urlencode($anak["id_anak"]) ?>" class="btn btn-sm btn-outline-secondary">
                             Verifikasi KK
                           </a>
                         <?php endif; ?>
-=======
->>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
                       </td>
                     </tr>
                   <?php endforeach; ?>
@@ -232,7 +186,7 @@ if ($stmt) {
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
       const sidebar = document.getElementById("sidebar-kancil");
       const tombolBurger = document.getElementById("tombol-burger");
       const backdrop = document.getElementById("backdrop-sidebar");
@@ -245,13 +199,15 @@ if ($stmt) {
         document.body.style.overflow = terbuka ? "hidden" : "";
       }
 
-      tombolBurger.addEventListener("click", function (e) {
+      tombolBurger.addEventListener("click", function(e) {
         e.stopPropagation();
         setMenuTerbuka(!sidebar.classList.contains("terbuka"));
       });
       if (backdrop) backdrop.addEventListener("click", () => setMenuTerbuka(false));
       sidebar.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => { if (window.innerWidth < 992) setMenuTerbuka(false); });
+        link.addEventListener("click", () => {
+          if (window.innerWidth < 992) setMenuTerbuka(false);
+        });
       });
       document.addEventListener("keydown", e => {
         if (e.key === "Escape" && sidebar.classList.contains("terbuka")) setMenuTerbuka(false);
@@ -259,4 +215,5 @@ if ($stmt) {
     });
   </script>
 </body>
+
 </html>

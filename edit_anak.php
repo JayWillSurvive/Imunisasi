@@ -11,8 +11,8 @@ $lintasWilayah = ($peranAktif === "Puskesmas");
 
 $idAnak = trim($_GET["id"] ?? ($_POST["id_anak"] ?? ""));
 if ($idAnak === "") {
-    header("Location: index.php");
-    exit;
+  header("Location: index.php");
+  exit;
 }
 
 $pesan  = "";
@@ -20,100 +20,101 @@ $sukses = "";
 
 $dataAnak = null;
 $stmtGet = mysqli_prepare(
-    $conn,
-    "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
+  $conn,
+  "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
      FROM anak
      WHERE id_anak = ?
      LIMIT 1"
 );
 if ($stmtGet) {
-    mysqli_stmt_bind_param($stmtGet, "s", $idAnak);
-    mysqli_stmt_execute($stmtGet);
-    $res = mysqli_stmt_get_result($stmtGet);
-    if ($res && ($row = mysqli_fetch_assoc($res))) {
-        $dataAnak = $row;
-    }
-    mysqli_stmt_close($stmtGet);
+  mysqli_stmt_bind_param($stmtGet, "s", $idAnak);
+  mysqli_stmt_execute($stmtGet);
+  $res = mysqli_stmt_get_result($stmtGet);
+  if ($res && ($row = mysqli_fetch_assoc($res))) {
+    $dataAnak = $row;
+  }
+  mysqli_stmt_close($stmtGet);
 }
 
 if (!$dataAnak) {
-    $pesan = "Data anak dengan ID " . $idAnak . " tidak ditemukan.";
+  $pesan = "Data anak dengan ID " . $idAnak . " tidak ditemukan.";
 } elseif (!$lintasWilayah && $wilayahAkun !== "" && ($dataAnak["id_wilayah"] ?? "") !== $wilayahAkun) {
-    $pesan = "Anda tidak memiliki akses untuk mengubah data anak di luar wilayah " . $wilayahAkun . ".";
-    $dataAnak = null;
+  $pesan = "Anda tidak memiliki akses untuk mengubah data anak di luar wilayah " . $wilayahAkun . ".";
+  $dataAnak = null;
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataAnak) {
-    $namaBaru     = trim($_POST["nama"] ?? "");
-    $jkBaru       = trim($_POST["jenis_kelamin"] ?? "Laki-laki");
-    $tglLahirBaru = trim($_POST["tanggal_lahir"] ?? "");
-    $statusBaru   = trim($_POST["status_anak"] ?? "Aktif");
-    $wilayahBaru  = (!$lintasWilayah && $wilayahAkun !== "")
-        ? $wilayahAkun
-        : trim($_POST["id_wilayah"] ?? ($dataAnak["id_wilayah"] ?? ""));
+  $namaBaru     = trim($_POST["nama"] ?? "");
+  $jkBaru       = trim($_POST["jenis_kelamin"] ?? "Laki-laki");
+  $tglLahirBaru = trim($_POST["tanggal_lahir"] ?? "");
+  $statusBaru   = trim($_POST["status_anak"] ?? "Aktif");
+  $wilayahBaru  = (!$lintasWilayah && $wilayahAkun !== "")
+    ? $wilayahAkun
+    : trim($_POST["id_wilayah"] ?? ($dataAnak["id_wilayah"] ?? ""));
 
-    $jkValid     = ["Laki-laki", "Perempuan"];
-    $statusValid = ["Aktif", "Nonaktif", "Pindah"];
+  $jkValid     = ["Laki-laki", "Perempuan"];
+  $statusValid = ["Aktif", "Nonaktif", "Pindah"];
 
-    if ($namaBaru === "" || $tglLahirBaru === "" || $wilayahBaru === "") {
-        $pesan = "Lengkapi Nama Anak, Tanggal Lahir, dan Wilayah.";
-    } elseif (!in_array($jkBaru, $jkValid, true)) {
-        $pesan = "Jenis kelamin tidak valid.";
-    } elseif (!in_array($statusBaru, $statusValid, true)) {
-        $pesan = "Status anak tidak valid.";
-    } else {
-        $stmtUpd = mysqli_prepare(
-            $conn,
-            "UPDATE anak
+  if ($namaBaru === "" || $tglLahirBaru === "" || $wilayahBaru === "") {
+    $pesan = "Lengkapi Nama Anak, Tanggal Lahir, dan Wilayah.";
+  } elseif (!in_array($jkBaru, $jkValid, true)) {
+    $pesan = "Jenis kelamin tidak valid.";
+  } elseif (!in_array($statusBaru, $statusValid, true)) {
+    $pesan = "Status anak tidak valid.";
+  } else {
+    $stmtUpd = mysqli_prepare(
+      $conn,
+      "UPDATE anak
              SET nama = ?, jenis_kelamin = ?, tanggal_lahir = ?, id_wilayah = ?, status_anak = ?
              WHERE id_anak = ?"
-        );
-        if ($stmtUpd) {
-            mysqli_stmt_bind_param(
-                $stmtUpd,
-                "ssssss",
-                $namaBaru,
-                $jkBaru,
-                $tglLahirBaru,
-                $wilayahBaru,
-                $statusBaru,
-                $idAnak
-            );
-            try {
-                mysqli_stmt_execute($stmtUpd);
+    );
+    if ($stmtUpd) {
+      mysqli_stmt_bind_param(
+        $stmtUpd,
+        "ssssss",
+        $namaBaru,
+        $jkBaru,
+        $tglLahirBaru,
+        $wilayahBaru,
+        $statusBaru,
+        $idAnak
+      );
+      try {
+        mysqli_stmt_execute($stmtUpd);
 
-                $aksiLog  = "UPDATE";
-                $tabelLog = "anak";
-                $ketLog   = "Perbarui data anak: " . $namaBaru . " (" . $statusBaru . ")";
-                $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
+        $aksiLog  = "UPDATE";
+        $tabelLog = "anak";
+        $ketLog   = "Perbarui data anak: " . $namaBaru . " (" . $statusBaru . ")";
+        $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
 
-                $stmtLog = mysqli_prepare(
-                    $conn,
-                    "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
+        $stmtLog = mysqli_prepare(
+          $conn,
+          "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
                      VALUES (?, ?, ?, ?, ?, ?)"
-                );
-                if ($stmtLog) {
-                    mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idAnak, $ketLog, $ipLog);
-                    mysqli_stmt_execute($stmtLog);
-                    mysqli_stmt_close($stmtLog);
-                }
-
-                $sukses = "Data anak berhasil diperbarui.";
-                $dataAnak["nama"]          = $namaBaru;
-                $dataAnak["jenis_kelamin"] = $jkBaru;
-                $dataAnak["tanggal_lahir"] = $tglLahirBaru;
-                $dataAnak["id_wilayah"]    = $wilayahBaru;
-                $dataAnak["status_anak"]   = $statusBaru;
-            } catch (mysqli_sql_exception $e) {
-                $pesan = "Gagal memperbarui data anak: " . $e->getMessage();
-            }
-            mysqli_stmt_close($stmtUpd);
+        );
+        if ($stmtLog) {
+          mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idAnak, $ketLog, $ipLog);
+          mysqli_stmt_execute($stmtLog);
+          mysqli_stmt_close($stmtLog);
         }
+
+        $sukses = "Data anak berhasil diperbarui.";
+        $dataAnak["nama"]          = $namaBaru;
+        $dataAnak["jenis_kelamin"] = $jkBaru;
+        $dataAnak["tanggal_lahir"] = $tglLahirBaru;
+        $dataAnak["id_wilayah"]    = $wilayahBaru;
+        $dataAnak["status_anak"]   = $statusBaru;
+      } catch (mysqli_sql_exception $e) {
+        $pesan = "Gagal memperbarui data anak: " . $e->getMessage();
+      }
+      mysqli_stmt_close($stmtUpd);
     }
+  }
 }
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -134,6 +135,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataAnak) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" aria-label="Navigasi utama">
@@ -142,40 +144,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataAnak) {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-<<<<<<< HEAD
-      <?php $menuAktif = ""; require __DIR__ . "/menu_samping.php"; ?>
-=======
-      <nav id="menu-samping" class="menu-samping">
-        <a href="index.php" class="menu-samping__item">
-          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
-        </a>
-        <a href="tambah_anak.php" class="menu-samping__item">
-          <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
-        </a>
-        <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
-          <a href="pembagian_tugas_kader.php" class="menu-samping__item">
-            <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
-          </a>
-        <?php endif; ?>
-        <a href="jadwal_kunjungan.php" class="menu-samping__item">
-          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
-        </a>
-        <a href="rekap_imunisasi.php" class="menu-samping__item">
-          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
-        </a>
-        <a href="logout.php" class="menu-samping__item">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
-        </a>
-      </nav>
-
-      <div id="info-pengguna" class="shell__pengguna">
-        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
-        <small>
-          <?= htmlspecialchars($peranAktif) ?>
-          <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
-        </small>
-      </div>
->>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
+      <?php $menuAktif = "";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">
@@ -278,4 +248,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataAnak) {
     </nav>
   </div>
 </body>
+
 </html>

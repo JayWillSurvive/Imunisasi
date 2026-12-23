@@ -10,8 +10,8 @@ $idAkunAktif  = $_SESSION["id_akun"] ?? "";
 
 $idTarget = trim($_GET["id"] ?? ($_POST["id_akun"] ?? ""));
 if ($idTarget === "") {
-    header("Location: kelola_akun.php");
-    exit;
+  header("Location: kelola_akun.php");
+  exit;
 }
 
 $pesan  = "";
@@ -19,72 +19,73 @@ $sukses = "";
 
 $akunTarget = null;
 $stmtGet = mysqli_prepare(
-    $conn,
-    "SELECT id_akun, username, nama AS nama_lengkap, role AS peran, id_wilayah
+  $conn,
+  "SELECT id_akun, username, nama AS nama_lengkap, role AS peran, id_wilayah
      FROM akun_kader_bidan
      WHERE id_akun = ?
      LIMIT 1"
 );
 if ($stmtGet) {
-    mysqli_stmt_bind_param($stmtGet, "s", $idTarget);
-    mysqli_stmt_execute($stmtGet);
-    $res = mysqli_stmt_get_result($stmtGet);
-    if ($res && ($row = mysqli_fetch_assoc($res))) {
-        $akunTarget = $row;
-    }
-    mysqli_stmt_close($stmtGet);
+  mysqli_stmt_bind_param($stmtGet, "s", $idTarget);
+  mysqli_stmt_execute($stmtGet);
+  $res = mysqli_stmt_get_result($stmtGet);
+  if ($res && ($row = mysqli_fetch_assoc($res))) {
+    $akunTarget = $row;
+  }
+  mysqli_stmt_close($stmtGet);
 }
 
 if (!$akunTarget) {
-    $pesan = "Akun petugas dengan ID " . $idTarget . " tidak ditemukan.";
+  $pesan = "Akun petugas dengan ID " . $idTarget . " tidak ditemukan.";
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
-    $passwordBaru = (string) ($_POST["password_baru"] ?? "");
-    $konfirmasi   = (string) ($_POST["konfirmasi_password"] ?? "");
+  $passwordBaru = (string) ($_POST["password_baru"] ?? "");
+  $konfirmasi   = (string) ($_POST["konfirmasi_password"] ?? "");
 
-    if (strlen($passwordBaru) < 6) {
-        $pesan = "Password baru minimal 6 karakter.";
-    } elseif ($passwordBaru !== $konfirmasi) {
-        $pesan = "Konfirmasi password tidak cocok.";
-    } else {
-        $hashBaru = hash_sandi($passwordBaru);
-        $stmtUpd = mysqli_prepare(
-            $conn,
-            "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?"
-        );
-        if ($stmtUpd) {
-            mysqli_stmt_bind_param($stmtUpd, "ss", $hashBaru, $idTarget);
-            try {
-                mysqli_stmt_execute($stmtUpd);
+  if (strlen($passwordBaru) < 6) {
+    $pesan = "Password baru minimal 6 karakter.";
+  } elseif ($passwordBaru !== $konfirmasi) {
+    $pesan = "Konfirmasi password tidak cocok.";
+  } else {
+    $hashBaru = hash_sandi($passwordBaru);
+    $stmtUpd = mysqli_prepare(
+      $conn,
+      "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?"
+    );
+    if ($stmtUpd) {
+      mysqli_stmt_bind_param($stmtUpd, "ss", $hashBaru, $idTarget);
+      try {
+        mysqli_stmt_execute($stmtUpd);
 
-                $aksiLog  = "UPDATE";
-                $tabelLog = "akun_kader_bidan";
-                $ketLog   = "Reset password akun: " . ($akunTarget["username"] ?? $idTarget);
-                $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
+        $aksiLog  = "UPDATE";
+        $tabelLog = "akun_kader_bidan";
+        $ketLog   = "Reset password akun: " . ($akunTarget["username"] ?? $idTarget);
+        $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
 
-                $stmtLog = mysqli_prepare(
-                    $conn,
-                    "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
+        $stmtLog = mysqli_prepare(
+          $conn,
+          "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
                      VALUES (?, ?, ?, ?, ?, ?)"
-                );
-                if ($stmtLog) {
-                    mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idTarget, $ketLog, $ipLog);
-                    mysqli_stmt_execute($stmtLog);
-                    mysqli_stmt_close($stmtLog);
-                }
-
-                $sukses = "Password akun berhasil direset.";
-            } catch (mysqli_sql_exception $e) {
-                $pesan = "Gagal mereset password: " . $e->getMessage();
-            }
-            mysqli_stmt_close($stmtUpd);
+        );
+        if ($stmtLog) {
+          mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idTarget, $ketLog, $ipLog);
+          mysqli_stmt_execute($stmtLog);
+          mysqli_stmt_close($stmtLog);
         }
+
+        $sukses = "Password akun berhasil direset.";
+      } catch (mysqli_sql_exception $e) {
+        $pesan = "Gagal mereset password: " . $e->getMessage();
+      }
+      mysqli_stmt_close($stmtUpd);
     }
+  }
 }
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -105,6 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" aria-label="Navigasi utama">
@@ -113,7 +115,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <?php $menuAktif = "kelola_akun.php"; require __DIR__ . "/menu_samping.php"; ?>
+      <?php $menuAktif = "kelola_akun.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">
@@ -212,4 +215,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $akunTarget) {
     </nav>
   </div>
 </body>
+
 </html>

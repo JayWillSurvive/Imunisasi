@@ -19,130 +19,138 @@ $sukses = "";
 
 $daftarVaksin = [];
 $resVaksin = mysqli_query(
-    $conn,
-    "SELECT id_vaksin, nama_vaksin, jadwal_usia AS usia_anjuran
+  $conn,
+  "SELECT id_vaksin, nama_vaksin, jadwal_usia AS usia_anjuran
      FROM jenis_vaksin ORDER BY id_vaksin ASC"
 );
 if ($resVaksin) {
-    while ($rowV = mysqli_fetch_assoc($resVaksin)) $daftarVaksin[] = $rowV;
-    mysqli_free_result($resVaksin);
+  while ($rowV = mysqli_fetch_assoc($resVaksin)) $daftarVaksin[] = $rowV;
+  mysqli_free_result($resVaksin);
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $bisaCatatRiwayat) {
-    $aksiForm = trim($_POST["aksi_form"] ?? "");
+  $aksiForm = trim($_POST["aksi_form"] ?? "");
 
-    if ($aksiForm === "tambah_riwayat") {
-        $idRiwayatInput  = strtoupper(trim($_POST["id_riwayat"] ?? ""));
-        $idAnakInput     = strtoupper(trim($_POST["id_anak"] ?? ""));
-        $idVaksinInput   = strtoupper(trim($_POST["id_vaksin"] ?? ""));
-        $tglPemberian    = trim($_POST["tanggal_pemberian"] ?? date("Y-m-d"));
-        $statusPemberian = trim($_POST["status_pemberian"] ?? "Diberikan");
-        $lokasiInput     = trim($_POST["lokasi_pemberian"] ?? "Posyandu");
-        $noBatchInput    = trim($_POST["no_batch"] ?? "");
+  if ($aksiForm === "tambah_riwayat") {
+    $idRiwayatInput  = strtoupper(trim($_POST["id_riwayat"] ?? ""));
+    $idAnakInput     = strtoupper(trim($_POST["id_anak"] ?? ""));
+    $idVaksinInput   = strtoupper(trim($_POST["id_vaksin"] ?? ""));
+    $tglPemberian    = trim($_POST["tanggal_pemberian"] ?? date("Y-m-d"));
+    $statusPemberian = trim($_POST["status_pemberian"] ?? "Diberikan");
+    $lokasiInput     = trim($_POST["lokasi_pemberian"] ?? "Posyandu");
+    $noBatchInput    = trim($_POST["no_batch"] ?? "");
 
-        $statusValid = ["Diberikan", "Belum Diberikan", "Tertunda", "Belum Jatuh Tempo"];
-        $lokasiValid = ["Posyandu", "Puskesmas", "Klinik"];
+    $statusValid = ["Diberikan", "Belum Diberikan", "Tertunda", "Belum Jatuh Tempo"];
+    $lokasiValid = ["Posyandu", "Puskesmas", "Klinik"];
 
-        if ($idAnakInput === "" || $idVaksinInput === "" || $tglPemberian === "") {
-            $pesan = "Lengkapi ID Anak, Jenis Vaksin, dan Tanggal Pemberian.";
-        } elseif (!in_array($statusPemberian, $statusValid, true)) {
-            $pesan = "Status pemberian imunisasi tidak valid.";
-        } elseif (!in_array($lokasiInput, $lokasiValid, true)) {
-            $pesan = "Tempat layanan tidak valid.";
-        } elseif ($idRiwayatInput !== "" && strlen($idRiwayatInput) > 12) {
-            $pesan = "ID Riwayat maksimal 12 karakter (contoh: RWT-010001).";
-        } else {
-            $stmtAnak = mysqli_prepare($conn, "SELECT id_wilayah FROM anak WHERE id_anak = ? LIMIT 1");
-            $anakAda = false;
-            $wilayahAnak = "";
-            if ($stmtAnak) {
-                mysqli_stmt_bind_param($stmtAnak, "s", $idAnakInput);
-                mysqli_stmt_execute($stmtAnak);
-                $resAnak = mysqli_stmt_get_result($stmtAnak);
-                if ($resAnak && ($rowAnak = mysqli_fetch_assoc($resAnak))) {
-                    $anakAda = true;
-                    $wilayahAnak = strtoupper(trim($rowAnak["id_wilayah"] ?? ""));
-                }
-                mysqli_stmt_close($stmtAnak);
-            }
+    if ($idAnakInput === "" || $idVaksinInput === "" || $tglPemberian === "") {
+      $pesan = "Lengkapi ID Anak, Jenis Vaksin, dan Tanggal Pemberian.";
+    } elseif (!in_array($statusPemberian, $statusValid, true)) {
+      $pesan = "Status pemberian imunisasi tidak valid.";
+    } elseif (!in_array($lokasiInput, $lokasiValid, true)) {
+      $pesan = "Tempat layanan tidak valid.";
+    } elseif ($idRiwayatInput !== "" && strlen($idRiwayatInput) > 12) {
+      $pesan = "ID Riwayat maksimal 12 karakter (contoh: RWT-010001).";
+    } else {
+      $stmtAnak = mysqli_prepare($conn, "SELECT id_wilayah FROM anak WHERE id_anak = ? LIMIT 1");
+      $anakAda = false;
+      $wilayahAnak = "";
+      if ($stmtAnak) {
+        mysqli_stmt_bind_param($stmtAnak, "s", $idAnakInput);
+        mysqli_stmt_execute($stmtAnak);
+        $resAnak = mysqli_stmt_get_result($stmtAnak);
+        if ($resAnak && ($rowAnak = mysqli_fetch_assoc($resAnak))) {
+          $anakAda = true;
+          $wilayahAnak = strtoupper(trim($rowAnak["id_wilayah"] ?? ""));
+        }
+        mysqli_stmt_close($stmtAnak);
+      }
 
-            $stmtVak = mysqli_prepare($conn, "SELECT nama_vaksin FROM jenis_vaksin WHERE id_vaksin = ? LIMIT 1");
-            $vaksinAda = false;
-            $namaVaksinTerpilih = $idVaksinInput;
-            if ($stmtVak) {
-                mysqli_stmt_bind_param($stmtVak, "s", $idVaksinInput);
-                mysqli_stmt_execute($stmtVak);
-                $resVak = mysqli_stmt_get_result($stmtVak);
-                if ($resVak && ($rowVak = mysqli_fetch_assoc($resVak))) {
-                    $vaksinAda = true;
-                    $namaVaksinTerpilih = $rowVak["nama_vaksin"] ?? $idVaksinInput;
-                }
-                mysqli_stmt_close($stmtVak);
-            }
+      $stmtVak = mysqli_prepare($conn, "SELECT nama_vaksin FROM jenis_vaksin WHERE id_vaksin = ? LIMIT 1");
+      $vaksinAda = false;
+      $namaVaksinTerpilih = $idVaksinInput;
+      if ($stmtVak) {
+        mysqli_stmt_bind_param($stmtVak, "s", $idVaksinInput);
+        mysqli_stmt_execute($stmtVak);
+        $resVak = mysqli_stmt_get_result($stmtVak);
+        if ($resVak && ($rowVak = mysqli_fetch_assoc($resVak))) {
+          $vaksinAda = true;
+          $namaVaksinTerpilih = $rowVak["nama_vaksin"] ?? $idVaksinInput;
+        }
+        mysqli_stmt_close($stmtVak);
+      }
 
-            if (!$anakAda) {
-                $pesan = "Data anak dengan ID " . $idAnakInput . " tidak ditemukan.";
-            } elseif (!$lintasWilayah && $wilayahAkun !== "" && $wilayahAnak !== strtoupper(trim($wilayahAkun))) {
-                $pesan = "Anda tidak dapat mencatat riwayat imunisasi untuk anak di luar wilayah " . $wilayahAkun . ".";
-            } elseif (!$vaksinAda) {
-                $pesan = "Jenis vaksin dengan ID " . $idVaksinInput . " tidak terdaftar di tabel jenis_vaksin.";
-            } else {
-                $idRiwayatFinal = ($idRiwayatInput === "")
-                    ? id_berikutnya($conn, "riwayat_imunisasi", "id_riwayat", "RWT-", 6)
-                    : $idRiwayatInput;
+      if (!$anakAda) {
+        $pesan = "Data anak dengan ID " . $idAnakInput . " tidak ditemukan.";
+      } elseif (!$lintasWilayah && $wilayahAkun !== "" && $wilayahAnak !== strtoupper(trim($wilayahAkun))) {
+        $pesan = "Anda tidak dapat mencatat riwayat imunisasi untuk anak di luar wilayah " . $wilayahAkun . ".";
+      } elseif (!$vaksinAda) {
+        $pesan = "Jenis vaksin dengan ID " . $idVaksinInput . " tidak terdaftar di tabel jenis_vaksin.";
+      } else {
+        $idRiwayatFinal = ($idRiwayatInput === "")
+          ? id_berikutnya($conn, "riwayat_imunisasi", "id_riwayat", "RWT-", 6)
+          : $idRiwayatInput;
 
-                $idPetugasFinal = null;
-                if ($idAkunAktif !== "") {
-                    $stmtPetugas = mysqli_prepare($conn, "SELECT id_akun FROM akun_kader_bidan WHERE id_akun = ? LIMIT 1");
-                    if ($stmtPetugas) {
-                        mysqli_stmt_bind_param($stmtPetugas, "s", $idAkunAktif);
-                        mysqli_stmt_execute($stmtPetugas);
-                        $resPetugas = mysqli_stmt_get_result($stmtPetugas);
-                        if ($resPetugas && mysqli_fetch_assoc($resPetugas)) $idPetugasFinal = $idAkunAktif;
-                        mysqli_stmt_close($stmtPetugas);
-                    }
-                }
+        $idPetugasFinal = null;
+        if ($idAkunAktif !== "") {
+          $stmtPetugas = mysqli_prepare($conn, "SELECT id_akun FROM akun_kader_bidan WHERE id_akun = ? LIMIT 1");
+          if ($stmtPetugas) {
+            mysqli_stmt_bind_param($stmtPetugas, "s", $idAkunAktif);
+            mysqli_stmt_execute($stmtPetugas);
+            $resPetugas = mysqli_stmt_get_result($stmtPetugas);
+            if ($resPetugas && mysqli_fetch_assoc($resPetugas)) $idPetugasFinal = $idAkunAktif;
+            mysqli_stmt_close($stmtPetugas);
+          }
+        }
 
-                $tglPemberianFinal = ($statusPemberian === "Diberikan") ? $tglPemberian : null;
-                $batchFinal        = ($statusPemberian === "Diberikan" && $noBatchInput !== "") ? $noBatchInput : null;
+        $tglPemberianFinal = ($statusPemberian === "Diberikan") ? $tglPemberian : null;
+        $batchFinal        = ($statusPemberian === "Diberikan" && $noBatchInput !== "") ? $noBatchInput : null;
 
-                $stmtIns = mysqli_prepare(
-                    $conn,
-                    "INSERT INTO riwayat_imunisasi
+        $stmtIns = mysqli_prepare(
+          $conn,
+          "INSERT INTO riwayat_imunisasi
                         (id_riwayat, id_anak, id_vaksin, tanggal_jadwal, status_dosis, tanggal_pemberian, no_batch, petugas_id, lokasi_pemberian)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-                );
-                if ($stmtIns) {
-                    mysqli_stmt_bind_param(
-                        $stmtIns, "sssssssss",
-                        $idRiwayatFinal, $idAnakInput, $idVaksinInput, $tglPemberian,
-                        $statusPemberian, $tglPemberianFinal, $batchFinal, $idPetugasFinal, $lokasiInput
-                    );
-                    try {
-                        mysqli_stmt_execute($stmtIns);
-                        $aksiLog  = "INSERT";
-                        $tabelLog = "riwayat_imunisasi";
-                        $ketLog   = "Catat riwayat vaksin " . $namaVaksinTerpilih . " (" . $idVaksinInput . ") untuk " . $idAnakInput;
-                        $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
-                        $stmtLog = mysqli_prepare(
-                            $conn,
-                            "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address) VALUES (?, ?, ?, ?, ?, ?)"
-                        );
-                        if ($stmtLog) {
-                            $akunLog = $idAkunAktif !== "" ? $idAkunAktif : null;
-                            mysqli_stmt_bind_param($stmtLog, "ssssss", $akunLog, $aksiLog, $tabelLog, $idRiwayatFinal, $ketLog, $ipLog);
-                            mysqli_stmt_execute($stmtLog);
-                            mysqli_stmt_close($stmtLog);
-                        }
-                        $sukses = "Riwayat imunisasi (" . $idRiwayatFinal . " - " . $namaVaksinTerpilih . ") berhasil disimpan.";
-                    } catch (mysqli_sql_exception $e) {
-                        $pesan = "Gagal menyimpan riwayat imunisasi: " . $e->getMessage();
-                    }
-                    mysqli_stmt_close($stmtIns);
-                }
+        );
+        if ($stmtIns) {
+          mysqli_stmt_bind_param(
+            $stmtIns,
+            "sssssssss",
+            $idRiwayatFinal,
+            $idAnakInput,
+            $idVaksinInput,
+            $tglPemberian,
+            $statusPemberian,
+            $tglPemberianFinal,
+            $batchFinal,
+            $idPetugasFinal,
+            $lokasiInput
+          );
+          try {
+            mysqli_stmt_execute($stmtIns);
+            $aksiLog  = "INSERT";
+            $tabelLog = "riwayat_imunisasi";
+            $ketLog   = "Catat riwayat vaksin " . $namaVaksinTerpilih . " (" . $idVaksinInput . ") untuk " . $idAnakInput;
+            $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
+            $stmtLog = mysqli_prepare(
+              $conn,
+              "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address) VALUES (?, ?, ?, ?, ?, ?)"
+            );
+            if ($stmtLog) {
+              $akunLog = $idAkunAktif !== "" ? $idAkunAktif : null;
+              mysqli_stmt_bind_param($stmtLog, "ssssss", $akunLog, $aksiLog, $tabelLog, $idRiwayatFinal, $ketLog, $ipLog);
+              mysqli_stmt_execute($stmtLog);
+              mysqli_stmt_close($stmtLog);
             }
+            $sukses = "Riwayat imunisasi (" . $idRiwayatFinal . " - " . $namaVaksinTerpilih . ") berhasil disimpan.";
+          } catch (mysqli_sql_exception $e) {
+            $pesan = "Gagal menyimpan riwayat imunisasi: " . $e->getMessage();
+          }
+          mysqli_stmt_close($stmtIns);
         }
+      }
     }
+  }
 }
 
 $sql = "SELECT a.id_anak, a.nama AS nama_anak, a.id_wilayah, a.status_anak, COUNT(r.id_riwayat) AS jumlah_riwayat
@@ -152,15 +160,17 @@ $sql = "SELECT a.id_anak, a.nama AS nama_anak, a.id_wilayah, a.status_anak, COUN
 $params = [];
 $types  = "";
 if (!$lintasWilayah && $wilayahAkun !== "") {
-    $sql .= " AND UPPER(TRIM(a.id_wilayah)) = ?";
-    $params[] = strtoupper(trim($wilayahAkun));
-    $types .= "s";
+  $sql .= " AND UPPER(TRIM(a.id_wilayah)) = ?";
+  $params[] = strtoupper(trim($wilayahAkun));
+  $types .= "s";
 }
 if ($cari !== "") {
-    $sql .= " AND (a.id_anak LIKE ? OR a.nama LIKE ? OR COALESCE(a.id_wilayah, '') LIKE ?)";
-    $like = "%" . $cari . "%";
-    $params[] = $like; $params[] = $like; $params[] = $like;
-    $types .= "sss";
+  $sql .= " AND (a.id_anak LIKE ? OR a.nama LIKE ? OR COALESCE(a.id_wilayah, '') LIKE ?)";
+  $like = "%" . $cari . "%";
+  $params[] = $like;
+  $params[] = $like;
+  $params[] = $like;
+  $types .= "sss";
 }
 $sql .= " GROUP BY a.id_anak, a.nama, a.id_wilayah, a.status_anak ORDER BY a.id_anak ASC";
 
@@ -174,14 +184,15 @@ $barisRekap = [];
 $totalAnakRekap = 0;
 $totalRiwayatRekap = 0;
 while ($row = mysqli_fetch_assoc($resultRekap)) {
-    $barisRekap[] = $row;
-    $totalAnakRekap++;
-    $totalRiwayatRekap += (int) ($row["jumlah_riwayat"] ?? 0);
+  $barisRekap[] = $row;
+  $totalAnakRekap++;
+  $totalRiwayatRekap += (int) ($row["jumlah_riwayat"] ?? 0);
 }
 mysqli_stmt_close($stmt);
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -191,6 +202,7 @@ mysqli_stmt_close($stmt);
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" aria-label="Navigasi utama">
@@ -199,56 +211,8 @@ mysqli_stmt_close($stmt);
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-<<<<<<< HEAD
-      <?php $menuAktif = "rekap_imunisasi.php"; require __DIR__ . "/menu_samping.php"; ?>
-=======
-      <nav id="menu-samping" class="menu-samping">
-        <a href="index.php" class="menu-samping__item">
-          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
-        </a>
-        <?php if ($bisaTambahAnak): ?>
-          <a href="tambah_anak.php" class="menu-samping__item">
-            <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
-          </a>
-        <?php endif; ?>
-        <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
-          <a href="pembagian_tugas_kader.php" class="menu-samping__item">
-            <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
-          </a>
-        <?php endif; ?>
-        <a href="jadwal_kunjungan.php" class="menu-samping__item">
-          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
-        </a>
-        <a href="daftar_anak.php" class="menu-samping__item">
-          <i class="bi bi-people" aria-hidden="true"></i> <span>Daftar Anak</span>
-        </a>
-        <a href="rekap_imunisasi.php" class="menu-samping__item aktif">
-          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
-        </a>
-        <?php if ($peranAktif === "Puskesmas"): ?>
-          <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
-            <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
-          </a>
-          <a href="kelola_akun.php" class="menu-samping__item">
-            <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
-          </a>
-          <a href="audit_log.php" class="menu-samping__item">
-            <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
-          </a>
-        <?php endif; ?>
-        <a href="logout.php" class="menu-samping__item">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
-        </a>
-      </nav>
-
-      <div id="info-pengguna" class="shell__pengguna">
-        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
-        <small>
-          <?= htmlspecialchars($peranAktif) ?>
-          <?= (!$lintasWilayah && $wilayahAkun !== "") ? " · " . htmlspecialchars($wilayahAkun) : ($lintasWilayah ? " · Semua Wilayah" : "") ?>
-        </small>
-      </div>
->>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
+      <?php $menuAktif = "rekap_imunisasi.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">
@@ -362,7 +326,9 @@ mysqli_stmt_close($stmt);
               </thead>
               <tbody>
                 <?php if (empty($barisRekap)): ?>
-                  <tr><td colspan="6" class="text-center teks-redup py-4">Tidak ada data rekap yang sesuai.</td></tr>
+                  <tr>
+                    <td colspan="6" class="text-center teks-redup py-4">Tidak ada data rekap yang sesuai.</td>
+                  </tr>
                 <?php else: ?>
                   <?php foreach ($barisRekap as $row): ?>
                     <tr>
@@ -425,4 +391,5 @@ mysqli_stmt_close($stmt);
     </nav>
   </div>
 </body>
+
 </html>

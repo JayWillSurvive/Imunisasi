@@ -9,7 +9,7 @@ $idAkunAktif  = $_SESSION["id_akun"] ?? "";
 
 $periodeDipilih = trim($_GET["periode"] ?? "semua");
 if (!in_array($periodeDipilih, ["semua", "bulan_ini"], true)) {
-    $periodeDipilih = "semua";
+  $periodeDipilih = "semua";
 }
 
 $wilayahDipilih = strtoupper(trim($_GET["wilayah"] ?? "ALL"));
@@ -17,51 +17,51 @@ $exportMode     = strtolower(trim($_GET["export"] ?? ""));
 
 function ambil_kolom_rekap(mysqli $conn, string $namaTabel): array
 {
-    $kolom = [];
-    $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
-    if ($tabelAman === "") {
-        return $kolom;
-    }
-    $res = mysqli_query($conn, "SHOW COLUMNS FROM `" . $tabelAman . "`");
-    if ($res) {
-        while ($row = mysqli_fetch_assoc($res)) {
-            if (!empty($row["Field"])) {
-                $kolom[] = $row["Field"];
-            }
-        }
-        mysqli_free_result($res);
-    }
+  $kolom = [];
+  $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
+  if ($tabelAman === "") {
     return $kolom;
+  }
+  $res = mysqli_query($conn, "SHOW COLUMNS FROM `" . $tabelAman . "`");
+  if ($res) {
+    while ($row = mysqli_fetch_assoc($res)) {
+      if (!empty($row["Field"])) {
+        $kolom[] = $row["Field"];
+      }
+    }
+    mysqli_free_result($res);
+  }
+  return $kolom;
 }
 
 function cek_tabel_rekap(mysqli $conn, string $namaTabel): bool
 {
-    $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
-    if ($tabelAman === "") {
-        return false;
-    }
-    $esc = mysqli_real_escape_string($conn, $tabelAman);
-    $res = mysqli_query($conn, "SHOW TABLES LIKE '" . $esc . "'");
-    $ada = ($res && mysqli_num_rows($res) > 0);
-    if ($res) {
-        mysqli_free_result($res);
-    }
-    return $ada;
+  $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
+  if ($tabelAman === "") {
+    return false;
+  }
+  $esc = mysqli_real_escape_string($conn, $tabelAman);
+  $res = mysqli_query($conn, "SHOW TABLES LIKE '" . $esc . "'");
+  $ada = ($res && mysqli_num_rows($res) > 0);
+  if ($res) {
+    mysqli_free_result($res);
+  }
+  return $ada;
 }
 
 function normalisasi_nama_vaksin(string $nama): string
 {
-    $trimmed = trim($nama);
-    $key = strtolower(preg_replace("/[^a-z0-9]+/", "", $trimmed));
-    $peta = [
-        "vac001" => "Hepatitis B (HB-0)",
-        "hb0"    => "Hepatitis B (HB-0)",
-        "vac002" => "BCG",
-        "bcg"    => "BCG",
-        "vac003" => "DPT-HB-Hib 1",
-        "dpt1"   => "DPT-HB-Hib 1",
-    ];
-    return $peta[$key] ?? $trimmed;
+  $trimmed = trim($nama);
+  $key = strtolower(preg_replace("/[^a-z0-9]+/", "", $trimmed));
+  $peta = [
+    "vac001" => "Hepatitis B (HB-0)",
+    "hb0"    => "Hepatitis B (HB-0)",
+    "vac002" => "BCG",
+    "bcg"    => "BCG",
+    "vac003" => "DPT-HB-Hib 1",
+    "dpt1"   => "DPT-HB-Hib 1",
+  ];
+  return $peta[$key] ?? $trimmed;
 }
 
 $totalAnak      = 0;
@@ -71,87 +71,87 @@ $totalPetugas   = 0;
 
 $stmtAnak = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak");
 if ($stmtAnak) {
-    mysqli_stmt_execute($stmtAnak);
-    $res = mysqli_stmt_get_result($stmtAnak);
-    if ($res && ($row = mysqli_fetch_assoc($res))) {
-        $totalAnak = (int) ($row["jml"] ?? 0);
-    }
-    mysqli_stmt_close($stmtAnak);
+  mysqli_stmt_execute($stmtAnak);
+  $res = mysqli_stmt_get_result($stmtAnak);
+  if ($res && ($row = mysqli_fetch_assoc($res))) {
+    $totalAnak = (int) ($row["jml"] ?? 0);
+  }
+  mysqli_stmt_close($stmtAnak);
 }
 
 $stmtJadwal = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM jadwal_kunjungan");
 if ($stmtJadwal) {
-    mysqli_stmt_execute($stmtJadwal);
-    $res = mysqli_stmt_get_result($stmtJadwal);
-    if ($res && ($row = mysqli_fetch_assoc($res))) {
-        $totalJadwal = (int) ($row["jml"] ?? 0);
-    }
-    mysqli_stmt_close($stmtJadwal);
+  mysqli_stmt_execute($stmtJadwal);
+  $res = mysqli_stmt_get_result($stmtJadwal);
+  if ($res && ($row = mysqli_fetch_assoc($res))) {
+    $totalJadwal = (int) ($row["jml"] ?? 0);
+  }
+  mysqli_stmt_close($stmtJadwal);
 }
 
 $stmtImun = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM riwayat_imunisasi");
 if ($stmtImun) {
-    mysqli_stmt_execute($stmtImun);
-    $res = mysqli_stmt_get_result($stmtImun);
-    if ($res && ($row = mysqli_fetch_assoc($res))) {
-        $totalImunisasi = (int) ($row["jml"] ?? 0);
-    }
-    mysqli_stmt_close($stmtImun);
+  mysqli_stmt_execute($stmtImun);
+  $res = mysqli_stmt_get_result($stmtImun);
+  if ($res && ($row = mysqli_fetch_assoc($res))) {
+    $totalImunisasi = (int) ($row["jml"] ?? 0);
+  }
+  mysqli_stmt_close($stmtImun);
 }
 
 $stmtAkun = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM akun_kader_bidan");
 if ($stmtAkun) {
-    mysqli_stmt_execute($stmtAkun);
-    $res = mysqli_stmt_get_result($stmtAkun);
-    if ($res && ($row = mysqli_fetch_assoc($res))) {
-        $totalPetugas = (int) ($row["jml"] ?? 0);
-    }
-    mysqli_stmt_close($stmtAkun);
+  mysqli_stmt_execute($stmtAkun);
+  $res = mysqli_stmt_get_result($stmtAkun);
+  if ($res && ($row = mysqli_fetch_assoc($res))) {
+    $totalPetugas = (int) ($row["jml"] ?? 0);
+  }
+  mysqli_stmt_close($stmtAkun);
 }
 
 $daftarWilayah = [];
 $stmtDaftarWil = mysqli_prepare(
-    $conn,
-    "SELECT DISTINCT COALESCE(NULLIF(TRIM(id_wilayah), ''), 'Tanpa Wilayah') AS wilayah
+  $conn,
+  "SELECT DISTINCT COALESCE(NULLIF(TRIM(id_wilayah), ''), 'Tanpa Wilayah') AS wilayah
      FROM anak
      ORDER BY wilayah ASC"
 );
 if ($stmtDaftarWil) {
-    mysqli_stmt_execute($stmtDaftarWil);
-    $resDW = mysqli_stmt_get_result($stmtDaftarWil);
-    while ($resDW && ($rowDW = mysqli_fetch_assoc($resDW))) {
-        $daftarWilayah[] = (string) ($rowDW["wilayah"] ?? "");
-    }
-    mysqli_stmt_close($stmtDaftarWil);
+  mysqli_stmt_execute($stmtDaftarWil);
+  $resDW = mysqli_stmt_get_result($stmtDaftarWil);
+  while ($resDW && ($rowDW = mysqli_fetch_assoc($resDW))) {
+    $daftarWilayah[] = (string) ($rowDW["wilayah"] ?? "");
+  }
+  mysqli_stmt_close($stmtDaftarWil);
 }
 
 $kolJadwal = ambil_kolom_rekap($conn, "jadwal_kunjungan");
 $colTglJ   = in_array("tanggal_kunjungan", $kolJadwal, true)
-    ? "tanggal_kunjungan"
-    : (in_array("tanggal_jadwal", $kolJadwal, true)
-        ? "tanggal_jadwal"
-        : (in_array("tanggal", $kolJadwal, true) ? "tanggal" : ""));
+  ? "tanggal_kunjungan"
+  : (in_array("tanggal_jadwal", $kolJadwal, true)
+    ? "tanggal_jadwal"
+    : (in_array("tanggal", $kolJadwal, true) ? "tanggal" : ""));
 
 $kolRiwayat = ambil_kolom_rekap($conn, "riwayat_imunisasi");
 $colTglR    = in_array("tanggal_pemberian", $kolRiwayat, true)
-    ? "tanggal_pemberian"
-    : (in_array("tanggal_imunisasi", $kolRiwayat, true)
-        ? "tanggal_imunisasi"
-        : (in_array("tanggal", $kolRiwayat, true) ? "tanggal" : ""));
+  ? "tanggal_pemberian"
+  : (in_array("tanggal_imunisasi", $kolRiwayat, true)
+    ? "tanggal_imunisasi"
+    : (in_array("tanggal", $kolRiwayat, true) ? "tanggal" : ""));
 $colVaksin  = in_array("id_vaksin", $kolRiwayat, true)
-    ? "id_vaksin"
-    : (in_array("nama_vaksin", $kolRiwayat, true)
-        ? "nama_vaksin"
-        : (in_array("jenis_vaksin", $kolRiwayat, true)
-            ? "jenis_vaksin"
-            : (in_array("vaksin", $kolRiwayat, true) ? "vaksin" : "")));
+  ? "id_vaksin"
+  : (in_array("nama_vaksin", $kolRiwayat, true)
+    ? "nama_vaksin"
+    : (in_array("jenis_vaksin", $kolRiwayat, true)
+      ? "jenis_vaksin"
+      : (in_array("vaksin", $kolRiwayat, true) ? "vaksin" : "")));
 $colStatusR = in_array("status_dosis", $kolRiwayat, true)
-    ? "status_dosis"
-    : (in_array("status_pemberian", $kolRiwayat, true)
-        ? "status_pemberian"
-        : (in_array("status_imunisasi", $kolRiwayat, true)
-            ? "status_imunisasi"
-            : (in_array("status", $kolRiwayat, true) ? "status" : "")));
+  ? "status_dosis"
+  : (in_array("status_pemberian", $kolRiwayat, true)
+    ? "status_pemberian"
+    : (in_array("status_imunisasi", $kolRiwayat, true)
+      ? "status_imunisasi"
+      : (in_array("status", $kolRiwayat, true) ? "status" : "")));
 
 $awalBulan  = date("Y-m-01");
 $akhirBulan = date("Y-m-t");
@@ -160,10 +160,10 @@ $joinJadwalSql = "SELECT id_anak, COUNT(*) AS jml_jadwal FROM jadwal_kunjungan";
 $paramsJ = [];
 $typesJ  = "";
 if ($periodeDipilih === "bulan_ini" && $colTglJ !== "") {
-    $joinJadwalSql .= " WHERE `" . $colTglJ . "` BETWEEN ? AND ?";
-    $paramsJ[] = $awalBulan;
-    $paramsJ[] = $akhirBulan;
-    $typesJ .= "ss";
+  $joinJadwalSql .= " WHERE `" . $colTglJ . "` BETWEEN ? AND ?";
+  $paramsJ[] = $awalBulan;
+  $paramsJ[] = $akhirBulan;
+  $typesJ .= "ss";
 }
 $joinJadwalSql .= " GROUP BY id_anak";
 
@@ -171,10 +171,10 @@ $joinRiwayatSql = "SELECT id_anak, COUNT(*) AS jml_imunisasi FROM riwayat_imunis
 $paramsR = [];
 $typesR  = "";
 if ($periodeDipilih === "bulan_ini" && $colTglR !== "") {
-    $joinRiwayatSql .= " WHERE `" . $colTglR . "` BETWEEN ? AND ?";
-    $paramsR[] = $awalBulan;
-    $paramsR[] = $akhirBulan;
-    $typesR .= "ss";
+  $joinRiwayatSql .= " WHERE `" . $colTglR . "` BETWEEN ? AND ?";
+  $paramsR[] = $awalBulan;
+  $paramsR[] = $akhirBulan;
+  $typesR .= "ss";
 }
 $joinRiwayatSql .= " GROUP BY id_anak";
 
@@ -198,23 +198,23 @@ $paramsWil = array_merge($paramsJ, $paramsR);
 $typesWil  = $typesJ . $typesR;
 
 if ($wilayahDipilih !== "" && $wilayahDipilih !== "ALL") {
-    $sqlWil .= " AND UPPER(TRIM(w.wilayah)) = ?";
-    $paramsWil[] = $wilayahDipilih;
-    $typesWil .= "s";
+  $sqlWil .= " AND UPPER(TRIM(w.wilayah)) = ?";
+  $paramsWil[] = $wilayahDipilih;
+  $typesWil .= "s";
 }
 $sqlWil .= " GROUP BY w.wilayah ORDER BY w.wilayah ASC";
 
 $stmtWil = mysqli_prepare($conn, $sqlWil);
 if ($stmtWil) {
-    if ($typesWil !== "") {
-        mysqli_stmt_bind_param($stmtWil, $typesWil, ...$paramsWil);
-    }
-    mysqli_stmt_execute($stmtWil);
-    $res = mysqli_stmt_get_result($stmtWil);
-    while ($res && ($row = mysqli_fetch_assoc($res))) {
-        $rekapWilayah[] = $row;
-    }
-    mysqli_stmt_close($stmtWil);
+  if ($typesWil !== "") {
+    mysqli_stmt_bind_param($stmtWil, $typesWil, ...$paramsWil);
+  }
+  mysqli_stmt_execute($stmtWil);
+  $res = mysqli_stmt_get_result($stmtWil);
+  while ($res && ($row = mysqli_fetch_assoc($res))) {
+    $rekapWilayah[] = $row;
+  }
+  mysqli_stmt_close($stmtWil);
 }
 
 $sumWilAnak      = 0;
@@ -222,84 +222,84 @@ $sumWilAktif     = 0;
 $sumWilJadwal    = 0;
 $sumWilImunisasi = 0;
 foreach ($rekapWilayah as $rw) {
-    $sumWilAnak      += (int) ($rw["jml_anak"] ?? 0);
-    $sumWilAktif     += (int) ($rw["jml_aktif"] ?? 0);
-    $sumWilJadwal    += (int) ($rw["jml_jadwal"] ?? 0);
-    $sumWilImunisasi += (int) ($rw["jml_imunisasi"] ?? 0);
+  $sumWilAnak      += (int) ($rw["jml_anak"] ?? 0);
+  $sumWilAktif     += (int) ($rw["jml_aktif"] ?? 0);
+  $sumWilJadwal    += (int) ($rw["jml_jadwal"] ?? 0);
+  $sumWilImunisasi += (int) ($rw["jml_imunisasi"] ?? 0);
 }
 
 $tabelMasterVaksin = cek_tabel_rekap($conn, "jenis_vaksin")
-    ? "jenis_vaksin"
-    : (cek_tabel_rekap($conn, "vaksin")
-        ? "vaksin"
-        : (cek_tabel_rekap($conn, "master_vaksin") ? "master_vaksin" : ""));
+  ? "jenis_vaksin"
+  : (cek_tabel_rekap($conn, "vaksin")
+    ? "vaksin"
+    : (cek_tabel_rekap($conn, "master_vaksin") ? "master_vaksin" : ""));
 
 $joinMasterSql  = "";
 $selectLabelVak = "TRIM(ri.`" . $colVaksin . "`)";
 if ($tabelMasterVaksin !== "" && $colVaksin === "id_vaksin") {
-    $kolMaster = ambil_kolom_rekap($conn, $tabelMasterVaksin);
-    $colIdM = in_array("id_vaksin", $kolMaster, true) ? "id_vaksin" : "";
-    $colNmM = in_array("nama_vaksin", $kolMaster, true)
-        ? "nama_vaksin"
-        : (in_array("jenis_vaksin", $kolMaster, true)
-            ? "jenis_vaksin"
-            : (in_array("nama", $kolMaster, true) ? "nama" : ""));
-    if ($colIdM !== "" && $colNmM !== "") {
-        $joinMasterSql  = " LEFT JOIN `" . $tabelMasterVaksin . "` mv ON TRIM(ri.`id_vaksin`) = TRIM(mv.`" . $colIdM . "`)";
-        $selectLabelVak = "COALESCE(NULLIF(TRIM(mv.`" . $colNmM . "`), ''), TRIM(ri.`id_vaksin`))";
-    }
+  $kolMaster = ambil_kolom_rekap($conn, $tabelMasterVaksin);
+  $colIdM = in_array("id_vaksin", $kolMaster, true) ? "id_vaksin" : "";
+  $colNmM = in_array("nama_vaksin", $kolMaster, true)
+    ? "nama_vaksin"
+    : (in_array("jenis_vaksin", $kolMaster, true)
+      ? "jenis_vaksin"
+      : (in_array("nama", $kolMaster, true) ? "nama" : ""));
+  if ($colIdM !== "" && $colNmM !== "") {
+    $joinMasterSql  = " LEFT JOIN `" . $tabelMasterVaksin . "` mv ON TRIM(ri.`id_vaksin`) = TRIM(mv.`" . $colIdM . "`)";
+    $selectLabelVak = "COALESCE(NULLIF(TRIM(mv.`" . $colNmM . "`), ''), TRIM(ri.`id_vaksin`))";
+  }
 }
 
 // Daftar vaksin diambil dari tabel master (jenis_vaksin); cadangan 3 vaksin jika tabel master tidak ada
 $vaksinStandar = [];
 if (isset($colIdM, $colNmM) && $colIdM !== "" && $colNmM !== "") {
-    $resMV = mysqli_query(
-        $conn,
-        "SELECT TRIM(`" . $colNmM . "`) AS nama_v FROM `" . $tabelMasterVaksin . "` ORDER BY `" . $colIdM . "` ASC"
-    );
-    if ($resMV) {
-        while ($rMV = mysqli_fetch_assoc($resMV)) {
-            $nmV = normalisasi_nama_vaksin((string) ($rMV["nama_v"] ?? ""));
-            if ($nmV !== "") {
-                $vaksinStandar[] = $nmV;
-            }
-        }
-        mysqli_free_result($resMV);
+  $resMV = mysqli_query(
+    $conn,
+    "SELECT TRIM(`" . $colNmM . "`) AS nama_v FROM `" . $tabelMasterVaksin . "` ORDER BY `" . $colIdM . "` ASC"
+  );
+  if ($resMV) {
+    while ($rMV = mysqli_fetch_assoc($resMV)) {
+      $nmV = normalisasi_nama_vaksin((string) ($rMV["nama_v"] ?? ""));
+      if ($nmV !== "") {
+        $vaksinStandar[] = $nmV;
+      }
     }
+    mysqli_free_result($resMV);
+  }
 }
 if (empty($vaksinStandar)) {
-    $vaksinStandar = ["Hepatitis B (HB-0)", "BCG", "DPT-HB-Hib 1"];
+  $vaksinStandar = ["Hepatitis B (HB-0)", "BCG", "DPT-HB-Hib 1"];
 }
 
 $sasaranVaksin = $sumWilAnak;
 $petaVaksin    = [];
 foreach ($vaksinStandar as $namaVs) {
-    $petaVaksin[$namaVs] = [
-        "vaksin"   => $namaVs,
-        "sasaran"  => $sasaranVaksin,
-        "divaksin" => 0,
-        "terlewat" => 0,
-        "ditunda"  => 0,
-        "menolak"  => 0,
-        "sisa"     => $sasaranVaksin,
-    ];
+  $petaVaksin[$namaVs] = [
+    "vaksin"   => $namaVs,
+    "sasaran"  => $sasaranVaksin,
+    "divaksin" => 0,
+    "terlewat" => 0,
+    "ditunda"  => 0,
+    "menolak"  => 0,
+    "sisa"     => $sasaranVaksin,
+  ];
 }
 
 if ($colVaksin !== "") {
-    $exprDivaksin = $colStatusR !== ""
-        ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) IN ('sudah diberikan', 'sudah', 'divaksin', 'tervaksin', 'selesai', 'diberikan', 'aktif') OR ri.`" . $colStatusR . "` IS NULL OR TRIM(ri.`" . $colStatusR . "`) = '' THEN 1 ELSE 0 END)"
-        : "COUNT(*)";
-    $exprDitunda = $colStatusR !== ""
-        ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%tunda%' THEN 1 ELSE 0 END)"
-        : "0";
-    $exprMenolak = $colStatusR !== ""
-        ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%tolak%' THEN 1 ELSE 0 END)"
-        : "0";
-    $exprTerlewat = $colStatusR !== ""
-        ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%lewat%' OR LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%terlambat%' OR LOWER(TRIM(ri.`" . $colStatusR . "`)) = 'belum diberikan' THEN 1 ELSE 0 END)"
-        : "0";
+  $exprDivaksin = $colStatusR !== ""
+    ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) IN ('sudah diberikan', 'sudah', 'divaksin', 'tervaksin', 'selesai', 'diberikan', 'aktif') OR ri.`" . $colStatusR . "` IS NULL OR TRIM(ri.`" . $colStatusR . "`) = '' THEN 1 ELSE 0 END)"
+    : "COUNT(*)";
+  $exprDitunda = $colStatusR !== ""
+    ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%tunda%' THEN 1 ELSE 0 END)"
+    : "0";
+  $exprMenolak = $colStatusR !== ""
+    ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%tolak%' THEN 1 ELSE 0 END)"
+    : "0";
+  $exprTerlewat = $colStatusR !== ""
+    ? "SUM(CASE WHEN LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%lewat%' OR LOWER(TRIM(ri.`" . $colStatusR . "`)) LIKE '%terlambat%' OR LOWER(TRIM(ri.`" . $colStatusR . "`)) = 'belum diberikan' THEN 1 ELSE 0 END)"
+    : "0";
 
-    $sqlVaksin = "SELECT " . $selectLabelVak . " AS label_vaksin,
+  $sqlVaksin = "SELECT " . $selectLabelVak . " AS label_vaksin,
                          TRIM(ri.`" . $colVaksin . "`) AS kode_vaksin,
                          " . $exprDivaksin . " AS telah_divaksin,
                          " . $exprDitunda . " AS ditunda,
@@ -310,112 +310,112 @@ if ($colVaksin !== "") {
                   " . $joinMasterSql . "
                   WHERE ri.`" . $colVaksin . "` IS NOT NULL AND TRIM(ri.`" . $colVaksin . "`) <> ''";
 
-    $paramsVak = [];
-    $typesVak  = "";
-    if ($periodeDipilih === "bulan_ini" && $colTglR !== "") {
-        $sqlVaksin .= " AND ri.`" . $colTglR . "` BETWEEN ? AND ?";
-        $paramsVak[] = $awalBulan;
-        $paramsVak[] = $akhirBulan;
-        $typesVak .= "ss";
-    }
-    if ($wilayahDipilih !== "" && $wilayahDipilih !== "ALL") {
-        $sqlVaksin .= " AND UPPER(TRIM(COALESCE(NULLIF(TRIM(a.id_wilayah), ''), 'Tanpa Wilayah'))) = ?";
-        $paramsVak[] = $wilayahDipilih;
-        $typesVak .= "s";
-    }
-    $sqlVaksin .= " GROUP BY label_vaksin, kode_vaksin ORDER BY label_vaksin ASC";
+  $paramsVak = [];
+  $typesVak  = "";
+  if ($periodeDipilih === "bulan_ini" && $colTglR !== "") {
+    $sqlVaksin .= " AND ri.`" . $colTglR . "` BETWEEN ? AND ?";
+    $paramsVak[] = $awalBulan;
+    $paramsVak[] = $akhirBulan;
+    $typesVak .= "ss";
+  }
+  if ($wilayahDipilih !== "" && $wilayahDipilih !== "ALL") {
+    $sqlVaksin .= " AND UPPER(TRIM(COALESCE(NULLIF(TRIM(a.id_wilayah), ''), 'Tanpa Wilayah'))) = ?";
+    $paramsVak[] = $wilayahDipilih;
+    $typesVak .= "s";
+  }
+  $sqlVaksin .= " GROUP BY label_vaksin, kode_vaksin ORDER BY label_vaksin ASC";
 
-    $stmtVak = mysqli_prepare($conn, $sqlVaksin);
-    if ($stmtVak) {
-        if ($typesVak !== "") {
-            mysqli_stmt_bind_param($stmtVak, $typesVak, ...$paramsVak);
-        }
-        mysqli_stmt_execute($stmtVak);
-        $resVak = mysqli_stmt_get_result($stmtVak);
-        while ($resVak && ($rowVak = mysqli_fetch_assoc($resVak))) {
-            $rawLabel = trim((string) ($rowVak["label_vaksin"] ?? ""));
-            $rawKode  = trim((string) ($rowVak["kode_vaksin"] ?? ""));
-            $namaVak  = normalisasi_nama_vaksin($rawLabel !== "" ? $rawLabel : $rawKode);
-            if ($namaVak === "") {
-                continue;
-            }
-
-            if (!isset($petaVaksin[$namaVak])) {
-                $petaVaksin[$namaVak] = [
-                    "vaksin"   => $namaVak,
-                    "sasaran"  => $sasaranVaksin,
-                    "divaksin" => 0,
-                    "terlewat" => 0,
-                    "ditunda"  => 0,
-                    "menolak"  => 0,
-                    "sisa"     => $sasaranVaksin,
-                ];
-            }
-
-            $petaVaksin[$namaVak]["divaksin"] += (int) ($rowVak["telah_divaksin"] ?? 0);
-            $petaVaksin[$namaVak]["terlewat"] += (int) ($rowVak["terlewat"] ?? 0);
-            $petaVaksin[$namaVak]["ditunda"]  += (int) ($rowVak["ditunda"] ?? 0);
-            $petaVaksin[$namaVak]["menolak"]  += (int) ($rowVak["menolak"] ?? 0);
-        }
-        mysqli_stmt_close($stmtVak);
+  $stmtVak = mysqli_prepare($conn, $sqlVaksin);
+  if ($stmtVak) {
+    if ($typesVak !== "") {
+      mysqli_stmt_bind_param($stmtVak, $typesVak, ...$paramsVak);
     }
+    mysqli_stmt_execute($stmtVak);
+    $resVak = mysqli_stmt_get_result($stmtVak);
+    while ($resVak && ($rowVak = mysqli_fetch_assoc($resVak))) {
+      $rawLabel = trim((string) ($rowVak["label_vaksin"] ?? ""));
+      $rawKode  = trim((string) ($rowVak["kode_vaksin"] ?? ""));
+      $namaVak  = normalisasi_nama_vaksin($rawLabel !== "" ? $rawLabel : $rawKode);
+      if ($namaVak === "") {
+        continue;
+      }
+
+      if (!isset($petaVaksin[$namaVak])) {
+        $petaVaksin[$namaVak] = [
+          "vaksin"   => $namaVak,
+          "sasaran"  => $sasaranVaksin,
+          "divaksin" => 0,
+          "terlewat" => 0,
+          "ditunda"  => 0,
+          "menolak"  => 0,
+          "sisa"     => $sasaranVaksin,
+        ];
+      }
+
+      $petaVaksin[$namaVak]["divaksin"] += (int) ($rowVak["telah_divaksin"] ?? 0);
+      $petaVaksin[$namaVak]["terlewat"] += (int) ($rowVak["terlewat"] ?? 0);
+      $petaVaksin[$namaVak]["ditunda"]  += (int) ($rowVak["ditunda"] ?? 0);
+      $petaVaksin[$namaVak]["menolak"]  += (int) ($rowVak["menolak"] ?? 0);
+    }
+    mysqli_stmt_close($stmtVak);
+  }
 }
 
 foreach ($petaVaksin as &$itemVak) {
-    $terpakai = (int) $itemVak["divaksin"] + (int) $itemVak["terlewat"] + (int) $itemVak["ditunda"] + (int) $itemVak["menolak"];
-    $itemVak["sisa"] = max(0, $sasaranVaksin - $terpakai);
+  $terpakai = (int) $itemVak["divaksin"] + (int) $itemVak["terlewat"] + (int) $itemVak["ditunda"] + (int) $itemVak["menolak"];
+  $itemVak["sisa"] = max(0, $sasaranVaksin - $terpakai);
 }
 unset($itemVak);
 
 $rekapVaksin = array_values($petaVaksin);
 
 $labelWilayah = ($wilayahDipilih === "" || $wilayahDipilih === "ALL")
-    ? "Seluruh Wilayah"
-    : "Wilayah " . $wilayahDipilih;
+  ? "Seluruh Wilayah"
+  : "Wilayah " . $wilayahDipilih;
 
 $labelPeriode = ($periodeDipilih === "bulan_ini")
-    ? "Bulan berjalan (" . date("M Y") . ")"
-    : "Semua periode (posisi hari ini)";
+  ? "Bulan berjalan (" . date("M Y") . ")"
+  : "Semua periode (posisi hari ini)";
 
 if ($exportMode === "excel") {
-    $namaFile = "rekap_semua_kegiatan_" . date("Ymd_His") . ".xls";
-    header("Content-Type: application/vnd.ms-excel; charset=utf-8");
-    header("Content-Disposition: attachment; filename=\"" . $namaFile . "\"");
-    header("Pragma: no-cache");
-    header("Expires: 0");
+  $namaFile = "rekap_semua_kegiatan_" . date("Ymd_His") . ".xls";
+  header("Content-Type: application/vnd.ms-excel; charset=utf-8");
+  header("Content-Disposition: attachment; filename=\"" . $namaFile . "\"");
+  header("Pragma: no-cache");
+  header("Expires: 0");
 
-    echo "\xEF\xBB\xBF";
-    echo "<table border='1'>";
-    echo "<tr><th colspan='5'>KANCIL — REKAP SEMUA KEGIATAN PER WILAYAH (" . htmlspecialchars($labelWilayah) . ")</th></tr>";
-    echo "<tr><td colspan='5'>Periode: " . htmlspecialchars($labelPeriode) . " · Dicetak oleh: " . htmlspecialchars($namaPengguna) . " (" . htmlspecialchars($idAkunAktif) . ") · Tanggal: " . htmlspecialchars(date("Y-m-d H:i")) . "</td></tr>";
-    echo "<tr>
+  echo "\xEF\xBB\xBF";
+  echo "<table border='1'>";
+  echo "<tr><th colspan='5'>KANCIL — REKAP SEMUA KEGIATAN PER WILAYAH (" . htmlspecialchars($labelWilayah) . ")</th></tr>";
+  echo "<tr><td colspan='5'>Periode: " . htmlspecialchars($labelPeriode) . " · Dicetak oleh: " . htmlspecialchars($namaPengguna) . " (" . htmlspecialchars($idAkunAktif) . ") · Tanggal: " . htmlspecialchars(date("Y-m-d H:i")) . "</td></tr>";
+  echo "<tr>
             <th>Wilayah</th>
             <th>Total Anak</th>
             <th>Anak Aktif</th>
             <th>Jadwal Kunjungan</th>
             <th>Catatan Imunisasi</th>
           </tr>";
-    foreach ($rekapWilayah as $rw) {
-        echo "<tr>
+  foreach ($rekapWilayah as $rw) {
+    echo "<tr>
                 <td>" . htmlspecialchars((string) ($rw["wilayah"] ?? "-")) . "</td>
                 <td>" . (int) ($rw["jml_anak"] ?? 0) . "</td>
                 <td>" . (int) ($rw["jml_aktif"] ?? 0) . "</td>
                 <td>" . (int) ($rw["jml_jadwal"] ?? 0) . "</td>
                 <td>" . (int) ($rw["jml_imunisasi"] ?? 0) . "</td>
               </tr>";
-    }
-    echo "<tr>
+  }
+  echo "<tr>
             <th>Total</th>
             <th>" . $sumWilAnak . "</th>
             <th>" . $sumWilAktif . "</th>
             <th>" . $sumWilJadwal . "</th>
             <th>" . $sumWilImunisasi . "</th>
           </tr>";
-    echo "</table><br>";
+  echo "</table><br>";
 
-    echo "<table border='1'>";
-    echo "<tr><th colspan='7'>KANCIL — REKAP IMUNISASI PER JENIS VAKSIN (" . htmlspecialchars($labelWilayah) . ")</th></tr>";
-    echo "<tr>
+  echo "<table border='1'>";
+  echo "<tr><th colspan='7'>KANCIL — REKAP IMUNISASI PER JENIS VAKSIN (" . htmlspecialchars($labelWilayah) . ")</th></tr>";
+  echo "<tr>
             <th>Jenis Vaksin</th>
             <th>Sasaran</th>
             <th>Telah Divaksin</th>
@@ -424,8 +424,8 @@ if ($exportMode === "excel") {
             <th>Menolak</th>
             <th>Belum / Sisa Sasaran</th>
           </tr>";
-    foreach ($rekapVaksin as $rv) {
-        echo "<tr>
+  foreach ($rekapVaksin as $rv) {
+    echo "<tr>
                 <td>" . htmlspecialchars((string) $rv["vaksin"]) . "</td>
                 <td>" . (int) $rv["sasaran"] . "</td>
                 <td>" . (int) $rv["divaksin"] . "</td>
@@ -434,57 +434,58 @@ if ($exportMode === "excel") {
                 <td>" . (int) $rv["menolak"] . "</td>
                 <td>" . (int) $rv["sisa"] . "</td>
               </tr>";
-    }
-    echo "</table>";
-    exit;
+  }
+  echo "</table>";
+  exit;
 }
 
 if ($exportMode === "csv") {
-    $namaFile = "rekap_semua_kegiatan_" . date("Ymd_His") . ".csv";
-    header("Content-Type: text/csv; charset=utf-8");
-    header("Content-Disposition: attachment; filename=\"" . $namaFile . "\"");
-    header("Pragma: no-cache");
-    header("Expires: 0");
+  $namaFile = "rekap_semua_kegiatan_" . date("Ymd_His") . ".csv";
+  header("Content-Type: text/csv; charset=utf-8");
+  header("Content-Disposition: attachment; filename=\"" . $namaFile . "\"");
+  header("Pragma: no-cache");
+  header("Expires: 0");
 
-    $out = fopen("php://output", "w");
-    fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ["REKAP PER WILAYAH (" . $labelPeriode . ")"]);
-    fputcsv($out, ["Wilayah", "Total Anak", "Anak Aktif", "Jadwal Kunjungan", "Catatan Imunisasi"]);
-    foreach ($rekapWilayah as $rw) {
-        fputcsv($out, [
-            $rw["wilayah"] ?? "-",
-            (int) ($rw["jml_anak"] ?? 0),
-            (int) ($rw["jml_aktif"] ?? 0),
-            (int) ($rw["jml_jadwal"] ?? 0),
-            (int) ($rw["jml_imunisasi"] ?? 0),
-        ]);
-    }
-    fputcsv($out, ["Total", $sumWilAnak, $sumWilAktif, $sumWilJadwal, $sumWilImunisasi]);
-    fputcsv($out, []);
-    fputcsv($out, ["REKAP PER JENIS VAKSIN (" . $labelPeriode . ")"]);
-    fputcsv($out, ["Jenis Vaksin", "Sasaran", "Telah Divaksin", "Terlewat", "Ditunda", "Menolak", "Belum / Sisa Sasaran"]);
-    foreach ($rekapVaksin as $rv) {
-        fputcsv($out, [
-            $rv["vaksin"],
-            $rv["sasaran"],
-            $rv["divaksin"],
-            $rv["terlewat"],
-            $rv["ditunda"],
-            $rv["menolak"],
-            $rv["sisa"],
-        ]);
-    }
-    fclose($out);
-    exit;
+  $out = fopen("php://output", "w");
+  fwrite($out, "\xEF\xBB\xBF");
+  fputcsv($out, ["REKAP PER WILAYAH (" . $labelPeriode . ")"]);
+  fputcsv($out, ["Wilayah", "Total Anak", "Anak Aktif", "Jadwal Kunjungan", "Catatan Imunisasi"]);
+  foreach ($rekapWilayah as $rw) {
+    fputcsv($out, [
+      $rw["wilayah"] ?? "-",
+      (int) ($rw["jml_anak"] ?? 0),
+      (int) ($rw["jml_aktif"] ?? 0),
+      (int) ($rw["jml_jadwal"] ?? 0),
+      (int) ($rw["jml_imunisasi"] ?? 0),
+    ]);
+  }
+  fputcsv($out, ["Total", $sumWilAnak, $sumWilAktif, $sumWilJadwal, $sumWilImunisasi]);
+  fputcsv($out, []);
+  fputcsv($out, ["REKAP PER JENIS VAKSIN (" . $labelPeriode . ")"]);
+  fputcsv($out, ["Jenis Vaksin", "Sasaran", "Telah Divaksin", "Terlewat", "Ditunda", "Menolak", "Belum / Sisa Sasaran"]);
+  foreach ($rekapVaksin as $rv) {
+    fputcsv($out, [
+      $rv["vaksin"],
+      $rv["sasaran"],
+      $rv["divaksin"],
+      $rv["terlewat"],
+      $rv["ditunda"],
+      $rv["menolak"],
+      $rv["sisa"],
+    ]);
+  }
+  fclose($out);
+  exit;
 }
 
 $queryExport = http_build_query([
-    "periode" => $periodeDipilih,
-    "wilayah" => $wilayahDipilih,
+  "periode" => $periodeDipilih,
+  "wilayah" => $wilayahDipilih,
 ]);
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -505,6 +506,7 @@ $queryExport = http_build_query([
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" id="sidebar-kancil" aria-label="Navigasi utama">
@@ -513,7 +515,8 @@ $queryExport = http_build_query([
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <?php $menuAktif = "rekap_semua_kegiatan.php"; require __DIR__ . "/menu_samping.php"; ?>
+      <?php $menuAktif = "rekap_semua_kegiatan.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="backdrop-sidebar" id="backdrop-sidebar"></div>
@@ -527,8 +530,7 @@ $queryExport = http_build_query([
             id="tombol-burger"
             aria-label="Buka atau tutup menu navigasi"
             aria-controls="sidebar-kancil"
-            aria-expanded="false"
-          >
+            aria-expanded="false">
             <i class="bi bi-list" aria-hidden="true"></i>
           </button>
 
@@ -709,7 +711,7 @@ $queryExport = http_build_query([
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
       const sidebar = document.getElementById("sidebar-kancil");
       const tombolBurger = document.getElementById("tombol-burger");
       const backdrop = document.getElementById("backdrop-sidebar");
@@ -725,26 +727,26 @@ $queryExport = http_build_query([
         document.body.style.overflow = terbuka ? "hidden" : "";
       }
 
-      tombolBurger.addEventListener("click", function (e) {
+      tombolBurger.addEventListener("click", function(e) {
         e.stopPropagation();
         setMenuTerbuka(!sidebar.classList.contains("terbuka"));
       });
 
       if (backdrop) {
-        backdrop.addEventListener("click", function () {
+        backdrop.addEventListener("click", function() {
           setMenuTerbuka(false);
         });
       }
 
-      sidebar.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
+      sidebar.querySelectorAll("a").forEach(function(link) {
+        link.addEventListener("click", function() {
           if (window.innerWidth < 992) {
             setMenuTerbuka(false);
           }
         });
       });
 
-      document.addEventListener("keydown", function (e) {
+      document.addEventListener("keydown", function(e) {
         if (e.key === "Escape" && sidebar.classList.contains("terbuka")) {
           setMenuTerbuka(false);
         }
@@ -752,4 +754,5 @@ $queryExport = http_build_query([
     });
   </script>
 </body>
+
 </html>

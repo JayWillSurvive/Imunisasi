@@ -1,11 +1,13 @@
 <?php
+
 /**
  * Enkripsi nomor KK dengan AES-256-GCM (menghasilkan authentication tag).
  * Kunci TIDAK disimpan di repo: set env KANCIL_KK_KEY = base64 dari 32 byte acak.
  */
 const KK_CIPHER = "aes-256-gcm";
 
-function kunci_kk(): string {
+function kunci_kk(): string
+{
     $kunci = base64_decode((string) getenv("KANCIL_KK_KEY"), true);
     if ($kunci === false || strlen($kunci) !== 32) {
         throw new RuntimeException("KANCIL_KK_KEY belum diatur atau bukan 32 byte.");
@@ -14,7 +16,8 @@ function kunci_kk(): string {
 }
 
 // $idAnak dipakai sebagai AAD: data yang dipindah ke anak lain akan gagal diverifikasi
-function enkripsi_kk(string $noKk, string $idAnak): array {
+function enkripsi_kk(string $noKk, string $idAnak): array
+{
     $iv  = random_bytes(12); // wajib baru setiap enkripsi
     $tag = "";
     $ct  = openssl_encrypt($noKk, KK_CIPHER, kunci_kk(), OPENSSL_RAW_DATA, $iv, $tag, $idAnak, 16);
@@ -25,7 +28,8 @@ function enkripsi_kk(string $noKk, string $idAnak): array {
 }
 
 // null = tag tidak cocok (data diubah, dipindah, atau kunci salah)
-function dekripsi_kk(string $ct, string $iv, string $tag, string $idAnak): ?string {
+function dekripsi_kk(string $ct, string $iv, string $tag, string $idAnak): ?string
+{
     $ct  = base64_decode($ct, true);
     $iv  = base64_decode($iv, true);
     $tag = base64_decode($tag, true);

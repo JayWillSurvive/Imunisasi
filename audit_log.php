@@ -14,7 +14,7 @@ $sql = "SELECT id_log, waktu, id_akun, aksi, nama_tabel, id_record, keterangan, 
 
 $stmt = mysqli_prepare($conn, $sql);
 if (!$stmt) {
-    die("Query audit log gagal disiapkan: " . mysqli_error($conn));
+  die("Query audit log gagal disiapkan: " . mysqli_error($conn));
 }
 
 mysqli_stmt_execute($stmt);
@@ -22,12 +22,13 @@ $res = mysqli_stmt_get_result($stmt);
 
 $daftarLog = [];
 while ($res && ($row = mysqli_fetch_assoc($res))) {
-    $daftarLog[] = $row;
+  $daftarLog[] = $row;
 }
 mysqli_stmt_close($stmt);
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -48,6 +49,7 @@ mysqli_stmt_close($stmt);
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" aria-label="Navigasi utama">
@@ -56,7 +58,8 @@ mysqli_stmt_close($stmt);
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <?php $menuAktif = "audit_log.php"; require __DIR__ . "/menu_samping.php"; ?>
+      <?php $menuAktif = "audit_log.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">
@@ -133,4 +136,5 @@ mysqli_stmt_close($stmt);
     </nav>
   </div>
 </body>
+
 </html>

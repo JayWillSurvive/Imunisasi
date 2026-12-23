@@ -11,8 +11,8 @@ $lintasWilayah      = ($peranAktif === "Puskesmas");
 $bisaBagiTugasKader = in_array($peranAktif, ["Ketua Kader", "Puskesmas"], true);
 
 if (!$bisaBagiTugasKader) {
-    header("Location: index.php");
-    exit;
+  header("Location: index.php");
+  exit;
 }
 
 $pesan  = "";
@@ -20,126 +20,126 @@ $sukses = "";
 
 function ambil_kolom_tabel(mysqli $conn, string $namaTabel): array
 {
-    $kolom = [];
-    $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
-    if ($tabelAman === "") {
-        return $kolom;
-    }
-    $res = mysqli_query($conn, "SHOW COLUMNS FROM `" . $tabelAman . "`");
-    if ($res) {
-        while ($row = mysqli_fetch_assoc($res)) {
-            if (!empty($row["Field"])) {
-                $kolom[] = $row["Field"];
-            }
-        }
-        mysqli_free_result($res);
-    }
+  $kolom = [];
+  $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
+  if ($tabelAman === "") {
     return $kolom;
+  }
+  $res = mysqli_query($conn, "SHOW COLUMNS FROM `" . $tabelAman . "`");
+  if ($res) {
+    while ($row = mysqli_fetch_assoc($res)) {
+      if (!empty($row["Field"])) {
+        $kolom[] = $row["Field"];
+      }
+    }
+    mysqli_free_result($res);
+  }
+  return $kolom;
 }
 
 function cek_tabel_ada(mysqli $conn, string $namaTabel): bool
 {
-    $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
-    if ($tabelAman === "") {
-        return false;
-    }
-    $esc = mysqli_real_escape_string($conn, $tabelAman);
-    $res = mysqli_query($conn, "SHOW TABLES LIKE '" . $esc . "'");
-    $ada = ($res && mysqli_num_rows($res) > 0);
-    if ($res) {
-        mysqli_free_result($res);
-    }
-    return $ada;
+  $tabelAman = preg_replace("/[^a-zA-Z0-9_]/", "", $namaTabel);
+  if ($tabelAman === "") {
+    return false;
+  }
+  $esc = mysqli_real_escape_string($conn, $tabelAman);
+  $res = mysqli_query($conn, "SHOW TABLES LIKE '" . $esc . "'");
+  $ada = ($res && mysqli_num_rows($res) > 0);
+  if ($res) {
+    mysqli_free_result($res);
+  }
+  return $ada;
 }
 
 $tabelAkun = cek_tabel_ada($conn, "akun_kader_bidan")
-    ? "akun_kader_bidan"
-    : (cek_tabel_ada($conn, "akun_petugas") ? "akun_petugas" : "");
+  ? "akun_kader_bidan"
+  : (cek_tabel_ada($conn, "akun_petugas") ? "akun_petugas" : "");
 
 $daftarKader = [];
 if ($tabelAkun !== "") {
-    $kolAkun  = ambil_kolom_tabel($conn, $tabelAkun);
-    $kolId    = in_array("id_akun", $kolAkun, true) ? "id_akun" : (in_array("username", $kolAkun, true) ? "username" : $kolAkun[0]);
-    $kolNama  = in_array("nama_lengkap", $kolAkun, true) ? "nama_lengkap" : (in_array("nama", $kolAkun, true) ? "nama" : $kolId);
-    $kolPeran = in_array("peran", $kolAkun, true) ? "peran" : (in_array("role", $kolAkun, true) ? "role" : "");
-    $kolWil   = in_array("id_wilayah", $kolAkun, true) ? "id_wilayah" : (in_array("kode_wilayah", $kolAkun, true) ? "kode_wilayah" : "");
+  $kolAkun  = ambil_kolom_tabel($conn, $tabelAkun);
+  $kolId    = in_array("id_akun", $kolAkun, true) ? "id_akun" : (in_array("username", $kolAkun, true) ? "username" : $kolAkun[0]);
+  $kolNama  = in_array("nama_lengkap", $kolAkun, true) ? "nama_lengkap" : (in_array("nama", $kolAkun, true) ? "nama" : $kolId);
+  $kolPeran = in_array("peran", $kolAkun, true) ? "peran" : (in_array("role", $kolAkun, true) ? "role" : "");
+  $kolWil   = in_array("id_wilayah", $kolAkun, true) ? "id_wilayah" : (in_array("kode_wilayah", $kolAkun, true) ? "kode_wilayah" : "");
 
-    $sqlKader = "SELECT `" . $kolId . "` AS id_kader, `" . $kolNama . "` AS nama_kader"
-        . ($kolWil !== "" ? ", `" . $kolWil . "` AS id_wilayah" : ", '' AS id_wilayah")
-        . ($kolPeran !== "" ? ", `" . $kolPeran . "` AS peran" : ", 'Kader' AS peran")
-        . " FROM `" . $tabelAkun . "` WHERE 1=1";
+  $sqlKader = "SELECT `" . $kolId . "` AS id_kader, `" . $kolNama . "` AS nama_kader"
+    . ($kolWil !== "" ? ", `" . $kolWil . "` AS id_wilayah" : ", '' AS id_wilayah")
+    . ($kolPeran !== "" ? ", `" . $kolPeran . "` AS peran" : ", 'Kader' AS peran")
+    . " FROM `" . $tabelAkun . "` WHERE 1=1";
 
-    $paramsK = [];
-    $typesK  = "";
-    if ($kolPeran !== "") {
-        $sqlKader .= " AND LOWER(TRIM(`" . $kolPeran . "`)) = 'kader'";
-    }
-    if (in_array("status_akun", $kolAkun, true)) {
-        $sqlKader .= " AND status_akun = 'Aktif'";
-    }
-    if (!$lintasWilayah && $wilayahAkun !== "" && $kolWil !== "") {
-        $sqlKader .= " AND UPPER(TRIM(`" . $kolWil . "`)) = ?";
-        $paramsK[] = strtoupper(trim($wilayahAkun));
-        $typesK .= "s";
-    }
-    $sqlKader .= " ORDER BY `" . $kolNama . "` ASC";
+  $paramsK = [];
+  $typesK  = "";
+  if ($kolPeran !== "") {
+    $sqlKader .= " AND LOWER(TRIM(`" . $kolPeran . "`)) = 'kader'";
+  }
+  if (in_array("status_akun", $kolAkun, true)) {
+    $sqlKader .= " AND status_akun = 'Aktif'";
+  }
+  if (!$lintasWilayah && $wilayahAkun !== "" && $kolWil !== "") {
+    $sqlKader .= " AND UPPER(TRIM(`" . $kolWil . "`)) = ?";
+    $paramsK[] = strtoupper(trim($wilayahAkun));
+    $typesK .= "s";
+  }
+  $sqlKader .= " ORDER BY `" . $kolNama . "` ASC";
 
-    $stmtK = mysqli_prepare($conn, $sqlKader);
-    if ($stmtK) {
-        if ($typesK !== "") {
-            mysqli_stmt_bind_param($stmtK, $typesK, ...$paramsK);
-        }
-        mysqli_stmt_execute($stmtK);
-        $resK = mysqli_stmt_get_result($stmtK);
-        while ($resK && ($rK = mysqli_fetch_assoc($resK))) {
-            $daftarKader[] = $rK;
-        }
-        mysqli_stmt_close($stmtK);
+  $stmtK = mysqli_prepare($conn, $sqlKader);
+  if ($stmtK) {
+    if ($typesK !== "") {
+      mysqli_stmt_bind_param($stmtK, $typesK, ...$paramsK);
     }
+    mysqli_stmt_execute($stmtK);
+    $resK = mysqli_stmt_get_result($stmtK);
+    while ($resK && ($rK = mysqli_fetch_assoc($resK))) {
+      $daftarKader[] = $rK;
+    }
+    mysqli_stmt_close($stmtK);
+  }
 }
 
 $daftarWilayah = [];
 if (cek_tabel_ada($conn, "wilayah")) {
-    $resW = mysqli_query($conn, "SELECT * FROM `wilayah` ORDER BY 1 ASC");
-    if ($resW) {
-        while ($rW = mysqli_fetch_assoc($resW)) {
-            $kodeW = trim((string) ($rW["id_wilayah"] ?? ($rW["kode_wilayah"] ?? reset($rW))));
-            $namaW = isset($rW["kelurahan"])
-                ? trim($rW["kelurahan"] . " RW " . ($rW["rw"] ?? "-") . " / RT " . ($rW["rt"] ?? "-") . " (" . ($rW["kecamatan"] ?? "-") . ")")
-                : trim((string) ($rW["nama_wilayah"] ?? ($rW["nama_kelurahan"] ?? ($rW["nama"] ?? $kodeW))));
-            if ($kodeW !== "") {
-                $daftarWilayah[$kodeW] = $namaW;
-            }
-        }
-        mysqli_free_result($resW);
+  $resW = mysqli_query($conn, "SELECT * FROM `wilayah` ORDER BY 1 ASC");
+  if ($resW) {
+    while ($rW = mysqli_fetch_assoc($resW)) {
+      $kodeW = trim((string) ($rW["id_wilayah"] ?? ($rW["kode_wilayah"] ?? reset($rW))));
+      $namaW = isset($rW["kelurahan"])
+        ? trim($rW["kelurahan"] . " RW " . ($rW["rw"] ?? "-") . " / RT " . ($rW["rt"] ?? "-") . " (" . ($rW["kecamatan"] ?? "-") . ")")
+        : trim((string) ($rW["nama_wilayah"] ?? ($rW["nama_kelurahan"] ?? ($rW["nama"] ?? $kodeW))));
+      if ($kodeW !== "") {
+        $daftarWilayah[$kodeW] = $namaW;
+      }
     }
+    mysqli_free_result($resW);
+  }
 }
 if (empty($daftarWilayah)) {
-    $resWilAnak = mysqli_query($conn, "SELECT DISTINCT id_wilayah FROM `anak` WHERE id_wilayah IS NOT NULL AND TRIM(id_wilayah) <> '' ORDER BY id_wilayah ASC");
-    if ($resWilAnak) {
-        while ($rWA = mysqli_fetch_assoc($resWilAnak)) {
-            $kw = strtoupper(trim((string) $rWA["id_wilayah"]));
-            $daftarWilayah[$kw] = $kw;
-        }
-        mysqli_free_result($resWilAnak);
+  $resWilAnak = mysqli_query($conn, "SELECT DISTINCT id_wilayah FROM `anak` WHERE id_wilayah IS NOT NULL AND TRIM(id_wilayah) <> '' ORDER BY id_wilayah ASC");
+  if ($resWilAnak) {
+    while ($rWA = mysqli_fetch_assoc($resWilAnak)) {
+      $kw = strtoupper(trim((string) $rWA["id_wilayah"]));
+      $daftarWilayah[$kw] = $kw;
     }
-    if ($wilayahAkun !== "" && !isset($daftarWilayah[strtoupper($wilayahAkun)])) {
-        $kwAkun = strtoupper(trim($wilayahAkun));
-        $daftarWilayah[$kwAkun] = $kwAkun;
-    }
+    mysqli_free_result($resWilAnak);
+  }
+  if ($wilayahAkun !== "" && !isset($daftarWilayah[strtoupper($wilayahAkun)])) {
+    $kwAkun = strtoupper(trim($wilayahAkun));
+    $daftarWilayah[$kwAkun] = $kwAkun;
+  }
 }
 if (!$lintasWilayah && $wilayahAkun !== "") {
-    $kwFilter = strtoupper(trim($wilayahAkun));
-    $daftarWilayah = array_filter(
-        $daftarWilayah,
-        fn($k) => strtoupper((string) $k) === $kwFilter,
-        ARRAY_FILTER_USE_KEY
-    );
+  $kwFilter = strtoupper(trim($wilayahAkun));
+  $daftarWilayah = array_filter(
+    $daftarWilayah,
+    fn($k) => strtoupper((string) $k) === $kwFilter,
+    ARRAY_FILTER_USE_KEY
+  );
 }
 
 $tabelTugas = cek_tabel_ada($conn, "pembagian_tugas_kader")
-    ? "pembagian_tugas_kader"
-    : (cek_tabel_ada($conn, "tugas_kader") ? "tugas_kader" : (cek_tabel_ada($conn, "pembagian_tugas") ? "pembagian_tugas" : ""));
+  ? "pembagian_tugas_kader"
+  : (cek_tabel_ada($conn, "tugas_kader") ? "tugas_kader" : (cek_tabel_ada($conn, "pembagian_tugas") ? "pembagian_tugas" : ""));
 
 $wilayahDipilih = strtoupper(trim($_POST["id_wilayah"] ?? ($_GET["wilayah"] ?? ($wilayahAkun !== "" ? $wilayahAkun : ""))));
 $kaderDipilih   = trim($_POST["id_kader"] ?? "");
@@ -148,212 +148,213 @@ $tglTarget      = trim($_POST["tanggal_target"] ?? date("Y-m-d"));
 $catatanTugas   = trim($_POST["catatan_tugas"] ?? "");
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $aksi = trim($_POST["aksi_form"] ?? "simpan_tugas");
+  $aksi = trim($_POST["aksi_form"] ?? "simpan_tugas");
 
-    if ($aksi === "simpan_tugas") {
-        if ($wilayahDipilih === "" || $kaderDipilih === "" || $jenisTugas === "" || $tglTarget === "") {
-            $pesan = "Lengkapi Wilayah, Kader, Jenis Tugas, dan Tanggal Target.";
-        } elseif (!$lintasWilayah && $wilayahAkun !== "" && $wilayahDipilih !== strtoupper(trim($wilayahAkun))) {
-            $pesan = "Anda hanya dapat membagi tugas untuk wilayah " . $wilayahAkun . ".";
-        } elseif ($tabelTugas === "") {
-            $pesan = "Tabel pembagian tugas kader belum ditemukan di database. Buat tabel `tugas_kader` terlebih dahulu.";
+  if ($aksi === "simpan_tugas") {
+    if ($wilayahDipilih === "" || $kaderDipilih === "" || $jenisTugas === "" || $tglTarget === "") {
+      $pesan = "Lengkapi Wilayah, Kader, Jenis Tugas, dan Tanggal Target.";
+    } elseif (!$lintasWilayah && $wilayahAkun !== "" && $wilayahDipilih !== strtoupper(trim($wilayahAkun))) {
+      $pesan = "Anda hanya dapat membagi tugas untuk wilayah " . $wilayahAkun . ".";
+    } elseif ($tabelTugas === "") {
+      $pesan = "Tabel pembagian tugas kader belum ditemukan di database. Buat tabel `tugas_kader` terlebih dahulu.";
+    } else {
+      $kolTugas    = ambil_kolom_tabel($conn, $tabelTugas);
+      $idTugasBaru = "TGS-" . date("ymdHis") . "-" . random_int(10, 99);
+
+      $dataInsert = [];
+      if (in_array("id_tugas", $kolTugas, true)) {
+        $dataInsert["id_tugas"] = $idTugasBaru;
+      } elseif (in_array("id_pembagian", $kolTugas, true)) {
+        $dataInsert["id_pembagian"] = $idTugasBaru;
+      }
+
+      foreach (["id_kader", "id_petugas", "id_akun"] as $colK) {
+        if (in_array($colK, $kolTugas, true)) {
+          $dataInsert[$colK] = $kaderDipilih;
+          break;
+        }
+      }
+      foreach (["id_wilayah", "kode_wilayah"] as $colW) {
+        if (in_array($colW, $kolTugas, true)) {
+          $dataInsert[$colW] = $wilayahDipilih;
+          break;
+        }
+      }
+      foreach (["jenis_tugas", "nama_tugas", "kegiatan", "judul_tugas"] as $colJ) {
+        if (in_array($colJ, $kolTugas, true)) {
+          $dataInsert[$colJ] = $jenisTugas;
+          break;
+        }
+      }
+      foreach (["tanggal_target", "tanggal_tugas", "tanggal_kunjungan", "tanggal"] as $colT) {
+        if (in_array($colT, $kolTugas, true)) {
+          $dataInsert[$colT] = $tglTarget;
+          break;
+        }
+      }
+      foreach (["status_tugas", "status"] as $colS) {
+        if (in_array($colS, $kolTugas, true)) {
+          $dataInsert[$colS] = "Ditugaskan";
+          break;
+        }
+      }
+      foreach (["catatan", "catatan_tugas", "keterangan"] as $colC) {
+        if (in_array($colC, $kolTugas, true)) {
+          $dataInsert[$colC] = $catatanTugas !== "" ? $catatanTugas : null;
+          break;
+        }
+      }
+      foreach (["dibuat_oleh", "id_ketua_kader", "id_penugas"] as $colP) {
+        if (in_array($colP, $kolTugas, true)) {
+          $dataInsert[$colP] = $idAkunAktif;
+          break;
+        }
+      }
+
+      if (empty($dataInsert)) {
+        $pesan = "Struktur kolom tabel `" . $tabelTugas . "` belum sesuai.";
+      } else {
+        $kolList      = array_keys($dataInsert);
+        $placeholders = implode(", ", array_fill(0, count($kolList), "?"));
+        $kolSql       = "`" . implode("`, `", $kolList) . "`";
+        $sqlIns       = "INSERT INTO `" . $tabelTugas . "` (" . $kolSql . ") VALUES (" . $placeholders . ")";
+
+        $stmtIns = mysqli_prepare($conn, $sqlIns);
+        if (!$stmtIns) {
+          $pesan = "Gagal menyiapkan query pembagian tugas: " . mysqli_error($conn);
         } else {
-            $kolTugas    = ambil_kolom_tabel($conn, $tabelTugas);
-            $idTugasBaru = "TGS-" . date("ymdHis") . "-" . random_int(10, 99);
+          $typesIns = str_repeat("s", count($kolList));
+          $valsIns  = array_values($dataInsert);
+          mysqli_stmt_bind_param($stmtIns, $typesIns, ...$valsIns);
 
-            $dataInsert = [];
-            if (in_array("id_tugas", $kolTugas, true)) {
-                $dataInsert["id_tugas"] = $idTugasBaru;
-            } elseif (in_array("id_pembagian", $kolTugas, true)) {
-                $dataInsert["id_pembagian"] = $idTugasBaru;
-            }
+          try {
+            mysqli_stmt_execute($stmtIns);
 
-            foreach (["id_kader", "id_petugas", "id_akun"] as $colK) {
-                if (in_array($colK, $kolTugas, true)) {
-                    $dataInsert[$colK] = $kaderDipilih;
-                    break;
-                }
-            }
-            foreach (["id_wilayah", "kode_wilayah"] as $colW) {
-                if (in_array($colW, $kolTugas, true)) {
-                    $dataInsert[$colW] = $wilayahDipilih;
-                    break;
-                }
-            }
-            foreach (["jenis_tugas", "nama_tugas", "kegiatan", "judul_tugas"] as $colJ) {
-                if (in_array($colJ, $kolTugas, true)) {
-                    $dataInsert[$colJ] = $jenisTugas;
-                    break;
-                }
-            }
-            foreach (["tanggal_target", "tanggal_tugas", "tanggal_kunjungan", "tanggal"] as $colT) {
-                if (in_array($colT, $kolTugas, true)) {
-                    $dataInsert[$colT] = $tglTarget;
-                    break;
-                }
-            }
-            foreach (["status_tugas", "status"] as $colS) {
-                if (in_array($colS, $kolTugas, true)) {
-                    $dataInsert[$colS] = "Ditugaskan";
-                    break;
-                }
-            }
-            foreach (["catatan", "catatan_tugas", "keterangan"] as $colC) {
-                if (in_array($colC, $kolTugas, true)) {
-                    $dataInsert[$colC] = $catatanTugas !== "" ? $catatanTugas : null;
-                    break;
-                }
-            }
-            foreach (["dibuat_oleh", "id_ketua_kader", "id_penugas"] as $colP) {
-                if (in_array($colP, $kolTugas, true)) {
-                    $dataInsert[$colP] = $idAkunAktif;
-                    break;
-                }
-            }
-
-            if (empty($dataInsert)) {
-                $pesan = "Struktur kolom tabel `" . $tabelTugas . "` belum sesuai.";
-            } else {
-                $kolList      = array_keys($dataInsert);
-                $placeholders = implode(", ", array_fill(0, count($kolList), "?"));
-                $kolSql       = "`" . implode("`, `", $kolList) . "`";
-                $sqlIns       = "INSERT INTO `" . $tabelTugas . "` (" . $kolSql . ") VALUES (" . $placeholders . ")";
-
-                $stmtIns = mysqli_prepare($conn, $sqlIns);
-                if (!$stmtIns) {
-                    $pesan = "Gagal menyiapkan query pembagian tugas: " . mysqli_error($conn);
-                } else {
-                    $typesIns = str_repeat("s", count($kolList));
-                    $valsIns  = array_values($dataInsert);
-                    mysqli_stmt_bind_param($stmtIns, $typesIns, ...$valsIns);
-
-                    try {
-                        mysqli_stmt_execute($stmtIns);
-
-                        if (cek_tabel_ada($conn, "audit_log")) {
-                            $aksiLog  = "INSERT";
-                            $tabelLog = $tabelTugas;
-                            $ketLog   = "Bagi tugas '" . $jenisTugas . "' kepada kader " . $kaderDipilih . " di wilayah " . $wilayahDipilih;
-                            $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
-                            $stmtLog  = mysqli_prepare(
-                                $conn,
-                                "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
+            if (cek_tabel_ada($conn, "audit_log")) {
+              $aksiLog  = "INSERT";
+              $tabelLog = $tabelTugas;
+              $ketLog   = "Bagi tugas '" . $jenisTugas . "' kepada kader " . $kaderDipilih . " di wilayah " . $wilayahDipilih;
+              $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
+              $stmtLog  = mysqli_prepare(
+                $conn,
+                "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
                                  VALUES (?, ?, ?, ?, ?, ?)"
-                            );
-                            if ($stmtLog) {
-                                mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idTugasBaru, $ketLog, $ipLog);
-                                mysqli_stmt_execute($stmtLog);
-                                mysqli_stmt_close($stmtLog);
-                            }
-                        }
-
-                        $sukses = "Tugas berhasil dibagikan ke kader (" . $kaderDipilih . ") untuk wilayah " . $wilayahDipilih . ".";
-                        $catatanTugas = "";
-                    } catch (mysqli_sql_exception $e) {
-                        $pesan = "Gagal menyimpan pembagian tugas: " . $e->getMessage();
-                    }
-                    mysqli_stmt_close($stmtIns);
-                }
+              );
+              if ($stmtLog) {
+                mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idTugasBaru, $ketLog, $ipLog);
+                mysqli_stmt_execute($stmtLog);
+                mysqli_stmt_close($stmtLog);
+              }
             }
+
+            $sukses = "Tugas berhasil dibagikan ke kader (" . $kaderDipilih . ") untuk wilayah " . $wilayahDipilih . ".";
+            $catatanTugas = "";
+          } catch (mysqli_sql_exception $e) {
+            $pesan = "Gagal menyimpan pembagian tugas: " . $e->getMessage();
+          }
+          mysqli_stmt_close($stmtIns);
         }
-    } elseif ($aksi === "update_status") {
-        $idTugasUpdate  = trim($_POST["id_tugas"] ?? "");
-        $statusBaru     = trim($_POST["status_tugas"] ?? "");
-        $statusValid    = ["Ditugaskan", "Berjalan", "Selesai", "Dibatalkan"];
-        $kolTugasUpdate = $tabelTugas !== "" ? ambil_kolom_tabel($conn, $tabelTugas) : [];
-
-        $colIdT = in_array("id_tugas", $kolTugasUpdate, true)
-            ? "id_tugas"
-            : (in_array("id_pembagian", $kolTugasUpdate, true) ? "id_pembagian" : "");
-        $colStT = in_array("status_tugas", $kolTugasUpdate, true)
-            ? "status_tugas"
-            : (in_array("status", $kolTugasUpdate, true) ? "status" : "");
-
-        if ($tabelTugas === "" || $colIdT === "" || $colStT === "") {
-            $pesan = "Kolom status pada tabel tugas belum tersedia.";
-        } elseif ($idTugasUpdate === "" || !in_array($statusBaru, $statusValid, true)) {
-            $pesan = "Data atau status tugas tidak valid.";
-        } else {
-            $sqlUpd = "UPDATE `" . $tabelTugas . "` SET `" . $colStT . "` = ? WHERE `" . $colIdT . "` = ?";
-            $stmtUpd = mysqli_prepare($conn, $sqlUpd);
-            if ($stmtUpd) {
-                mysqli_stmt_bind_param($stmtUpd, "ss", $statusBaru, $idTugasUpdate);
-                try {
-                    mysqli_stmt_execute($stmtUpd);
-
-                    if (cek_tabel_ada($conn, "audit_log")) {
-                        $aksiLog  = "UPDATE";
-                        $tabelLog = $tabelTugas;
-                        $ketLog   = "Ubah status tugas " . $idTugasUpdate . " menjadi '" . $statusBaru . "'";
-                        $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
-                        $stmtLog  = mysqli_prepare(
-                            $conn,
-                            "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
-                             VALUES (?, ?, ?, ?, ?, ?)"
-                        );
-                        if ($stmtLog) {
-                            mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idTugasUpdate, $ketLog, $ipLog);
-                            mysqli_stmt_execute($stmtLog);
-                            mysqli_stmt_close($stmtLog);
-                        }
-                    }
-
-                    $sukses = "Status tugas " . $idTugasUpdate . " diperbarui menjadi " . $statusBaru . ".";
-                } catch (mysqli_sql_exception $e) {
-                    $pesan = "Gagal memperbarui status tugas: " . $e->getMessage();
-                }
-                mysqli_stmt_close($stmtUpd);
-            }
-        }
+      }
     }
+  } elseif ($aksi === "update_status") {
+    $idTugasUpdate  = trim($_POST["id_tugas"] ?? "");
+    $statusBaru     = trim($_POST["status_tugas"] ?? "");
+    $statusValid    = ["Ditugaskan", "Berjalan", "Selesai", "Dibatalkan"];
+    $kolTugasUpdate = $tabelTugas !== "" ? ambil_kolom_tabel($conn, $tabelTugas) : [];
+
+    $colIdT = in_array("id_tugas", $kolTugasUpdate, true)
+      ? "id_tugas"
+      : (in_array("id_pembagian", $kolTugasUpdate, true) ? "id_pembagian" : "");
+    $colStT = in_array("status_tugas", $kolTugasUpdate, true)
+      ? "status_tugas"
+      : (in_array("status", $kolTugasUpdate, true) ? "status" : "");
+
+    if ($tabelTugas === "" || $colIdT === "" || $colStT === "") {
+      $pesan = "Kolom status pada tabel tugas belum tersedia.";
+    } elseif ($idTugasUpdate === "" || !in_array($statusBaru, $statusValid, true)) {
+      $pesan = "Data atau status tugas tidak valid.";
+    } else {
+      $sqlUpd = "UPDATE `" . $tabelTugas . "` SET `" . $colStT . "` = ? WHERE `" . $colIdT . "` = ?";
+      $stmtUpd = mysqli_prepare($conn, $sqlUpd);
+      if ($stmtUpd) {
+        mysqli_stmt_bind_param($stmtUpd, "ss", $statusBaru, $idTugasUpdate);
+        try {
+          mysqli_stmt_execute($stmtUpd);
+
+          if (cek_tabel_ada($conn, "audit_log")) {
+            $aksiLog  = "UPDATE";
+            $tabelLog = $tabelTugas;
+            $ketLog   = "Ubah status tugas " . $idTugasUpdate . " menjadi '" . $statusBaru . "'";
+            $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
+            $stmtLog  = mysqli_prepare(
+              $conn,
+              "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
+                             VALUES (?, ?, ?, ?, ?, ?)"
+            );
+            if ($stmtLog) {
+              mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idTugasUpdate, $ketLog, $ipLog);
+              mysqli_stmt_execute($stmtLog);
+              mysqli_stmt_close($stmtLog);
+            }
+          }
+
+          $sukses = "Status tugas " . $idTugasUpdate . " diperbarui menjadi " . $statusBaru . ".";
+        } catch (mysqli_sql_exception $e) {
+          $pesan = "Gagal memperbarui status tugas: " . $e->getMessage();
+        }
+        mysqli_stmt_close($stmtUpd);
+      }
+    }
+  }
 }
 
 $daftarTugas = [];
 $colIdT = "";
 $colStT = "";
 if ($tabelTugas !== "") {
-    $kolTugas = ambil_kolom_tabel($conn, $tabelTugas);
-    $colIdT   = in_array("id_tugas", $kolTugas, true)
-        ? "id_tugas"
-        : (in_array("id_pembagian", $kolTugas, true) ? "id_pembagian" : "");
-    $colStT   = in_array("status_tugas", $kolTugas, true)
-        ? "status_tugas"
-        : (in_array("status", $kolTugas, true) ? "status" : "");
-    $colWilT  = in_array("id_wilayah", $kolTugas, true) ? "id_wilayah" : (in_array("kode_wilayah", $kolTugas, true) ? "kode_wilayah" : "");
+  $kolTugas = ambil_kolom_tabel($conn, $tabelTugas);
+  $colIdT   = in_array("id_tugas", $kolTugas, true)
+    ? "id_tugas"
+    : (in_array("id_pembagian", $kolTugas, true) ? "id_pembagian" : "");
+  $colStT   = in_array("status_tugas", $kolTugas, true)
+    ? "status_tugas"
+    : (in_array("status", $kolTugas, true) ? "status" : "");
+  $colWilT  = in_array("id_wilayah", $kolTugas, true) ? "id_wilayah" : (in_array("kode_wilayah", $kolTugas, true) ? "kode_wilayah" : "");
 
-    $sqlT = "SELECT * FROM `" . $tabelTugas . "` WHERE 1=1";
-    $paramsT = [];
-    $typesT  = "";
+  $sqlT = "SELECT * FROM `" . $tabelTugas . "` WHERE 1=1";
+  $paramsT = [];
+  $typesT  = "";
 
-    if (!$lintasWilayah && $wilayahAkun !== "" && $colWilT !== "") {
-        $sqlT .= " AND UPPER(TRIM(`" . $colWilT . "`)) = ?";
-        $paramsT[] = strtoupper(trim($wilayahAkun));
-        $typesT .= "s";
-    } elseif ($wilayahDipilih !== "" && $colWilT !== "") {
-        $sqlT .= " AND UPPER(TRIM(`" . $colWilT . "`)) = ?";
-        $paramsT[] = $wilayahDipilih;
-        $typesT .= "s";
+  if (!$lintasWilayah && $wilayahAkun !== "" && $colWilT !== "") {
+    $sqlT .= " AND UPPER(TRIM(`" . $colWilT . "`)) = ?";
+    $paramsT[] = strtoupper(trim($wilayahAkun));
+    $typesT .= "s";
+  } elseif ($wilayahDipilih !== "" && $colWilT !== "") {
+    $sqlT .= " AND UPPER(TRIM(`" . $colWilT . "`)) = ?";
+    $paramsT[] = $wilayahDipilih;
+    $typesT .= "s";
+  }
+
+  $sqlT .= " ORDER BY 1 DESC LIMIT 50";
+  $stmtT = mysqli_prepare($conn, $sqlT);
+  if ($stmtT) {
+    if ($typesT !== "") {
+      mysqli_stmt_bind_param($stmtT, $typesT, ...$paramsT);
     }
-
-    $sqlT .= " ORDER BY 1 DESC LIMIT 50";
-    $stmtT = mysqli_prepare($conn, $sqlT);
-    if ($stmtT) {
-        if ($typesT !== "") {
-            mysqli_stmt_bind_param($stmtT, $typesT, ...$paramsT);
-        }
-        mysqli_stmt_execute($stmtT);
-        $resT = mysqli_stmt_get_result($stmtT);
-        while ($resT && ($rT = mysqli_fetch_assoc($resT))) {
-            $daftarTugas[] = $rT;
-        }
-        mysqli_stmt_close($stmtT);
+    mysqli_stmt_execute($stmtT);
+    $resT = mysqli_stmt_get_result($stmtT);
+    while ($resT && ($rT = mysqli_fetch_assoc($resT))) {
+      $daftarTugas[] = $rT;
     }
+    mysqli_stmt_close($stmtT);
+  }
 }
 
 $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -374,6 +375,7 @@ $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" id="sidebar-kancil" aria-label="Navigasi utama">
@@ -382,7 +384,8 @@ $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <?php $menuAktif = "pembagian_tugas_kader.php"; require __DIR__ . "/menu_samping.php"; ?>
+      <?php $menuAktif = "pembagian_tugas_kader.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="backdrop-sidebar" id="backdrop-sidebar"></div>
@@ -396,8 +399,7 @@ $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
             id="tombol-burger"
             aria-label="Buka atau tutup menu navigasi"
             aria-controls="sidebar-kancil"
-            aria-expanded="false"
-          >
+            aria-expanded="false">
             <i class="bi bi-list" aria-hidden="true"></i>
           </button>
 
@@ -576,7 +578,7 @@ $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
       const sidebar = document.getElementById("sidebar-kancil");
       const tombolBurger = document.getElementById("tombol-burger");
       const backdrop = document.getElementById("backdrop-sidebar");
@@ -592,26 +594,26 @@ $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
         document.body.style.overflow = terbuka ? "hidden" : "";
       }
 
-      tombolBurger.addEventListener("click", function (e) {
+      tombolBurger.addEventListener("click", function(e) {
         e.stopPropagation();
         setMenuTerbuka(!sidebar.classList.contains("terbuka"));
       });
 
       if (backdrop) {
-        backdrop.addEventListener("click", function () {
+        backdrop.addEventListener("click", function() {
           setMenuTerbuka(false);
         });
       }
 
-      sidebar.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
+      sidebar.querySelectorAll("a").forEach(function(link) {
+        link.addEventListener("click", function() {
           if (window.innerWidth < 992) {
             setMenuTerbuka(false);
           }
         });
       });
 
-      document.addEventListener("keydown", function (e) {
+      document.addEventListener("keydown", function(e) {
         if (e.key === "Escape" && sidebar.classList.contains("terbuka")) {
           setMenuTerbuka(false);
         }
@@ -619,4 +621,5 @@ $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puske
     });
   </script>
 </body>
+
 </html>

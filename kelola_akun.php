@@ -12,116 +12,117 @@ $pesan  = "";
 $sukses = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $aksiForm = trim($_POST["aksi_form"] ?? "");
+  $aksiForm = trim($_POST["aksi_form"] ?? "");
 
-    if ($aksiForm === "tambah_akun") {
-        $idAkunBaru   = trim($_POST["id_akun"] ?? "");
-        $usernameBaru = trim($_POST["username"] ?? "");
-        $namaBaru     = trim($_POST["nama_lengkap"] ?? "");
-        $peranBaru    = trim($_POST["peran"] ?? "");
-        $wilayahBaru  = trim($_POST["id_wilayah"] ?? "");
-        $passwordBaru = (string) ($_POST["password"] ?? "");
+  if ($aksiForm === "tambah_akun") {
+    $idAkunBaru   = trim($_POST["id_akun"] ?? "");
+    $usernameBaru = trim($_POST["username"] ?? "");
+    $namaBaru     = trim($_POST["nama_lengkap"] ?? "");
+    $peranBaru    = trim($_POST["peran"] ?? "");
+    $wilayahBaru  = trim($_POST["id_wilayah"] ?? "");
+    $passwordBaru = (string) ($_POST["password"] ?? "");
 
-        $peranValid = ["Kader", "Ketua Kader", "Bidan", "Puskesmas"];
+    $peranValid = ["Kader", "Ketua Kader", "Bidan", "Puskesmas"];
 
-        // Kecamatan/kelurahan diambil dari tabel wilayah (kolom ini wajib di tabel akun_kader_bidan)
-        $kecSimpan = "";
-        $kelSimpan = "";
-        $wilayahDitemukan = true;
-        if ($wilayahBaru !== "" && $peranBaru !== "Puskesmas") {
-            $wilayahDitemukan = false;
-            $stmtW = mysqli_prepare($conn, "SELECT kecamatan, kelurahan FROM wilayah WHERE id_wilayah = ? LIMIT 1");
-            if ($stmtW) {
-                mysqli_stmt_bind_param($stmtW, "s", $wilayahBaru);
-                mysqli_stmt_execute($stmtW);
-                $resW = mysqli_stmt_get_result($stmtW);
-                if ($resW && ($rowW = mysqli_fetch_assoc($resW))) {
-                    $kecSimpan = (string) $rowW["kecamatan"];
-                    $kelSimpan = (string) $rowW["kelurahan"];
-                    $wilayahDitemukan = true;
-                }
-                mysqli_stmt_close($stmtW);
-            }
+    // Kecamatan/kelurahan diambil dari tabel wilayah (kolom ini wajib di tabel akun_kader_bidan)
+    $kecSimpan = "";
+    $kelSimpan = "";
+    $wilayahDitemukan = true;
+    if ($wilayahBaru !== "" && $peranBaru !== "Puskesmas") {
+      $wilayahDitemukan = false;
+      $stmtW = mysqli_prepare($conn, "SELECT kecamatan, kelurahan FROM wilayah WHERE id_wilayah = ? LIMIT 1");
+      if ($stmtW) {
+        mysqli_stmt_bind_param($stmtW, "s", $wilayahBaru);
+        mysqli_stmt_execute($stmtW);
+        $resW = mysqli_stmt_get_result($stmtW);
+        if ($resW && ($rowW = mysqli_fetch_assoc($resW))) {
+          $kecSimpan = (string) $rowW["kecamatan"];
+          $kelSimpan = (string) $rowW["kelurahan"];
+          $wilayahDitemukan = true;
         }
-
-        if ($idAkunBaru === "" || $usernameBaru === "" || $namaBaru === "" || !in_array($peranBaru, $peranValid, true)) {
-            $pesan = "Lengkapi ID Akun, Username, Nama Lengkap, dan Peran yang valid.";
-        } elseif (strlen($passwordBaru) < 6) {
-            $pesan = "Password minimal 6 karakter.";
-        } elseif (!$wilayahDitemukan) {
-            $pesan = "ID Wilayah " . $wilayahBaru . " tidak ditemukan di tabel wilayah.";
-        } else {
-            $wilayahSimpan = ($peranBaru === "Puskesmas" || $wilayahBaru === "") ? null : $wilayahBaru;
-            $hashPass      = hash_sandi($passwordBaru);
-            $noHpSimpan    = "";
-
-            $stmtIns = mysqli_prepare(
-                $conn,
-                "INSERT INTO akun_kader_bidan (id_akun, username, nama, role, id_wilayah, password_hash, no_hp, kecamatan, kelurahan)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-            );
-
-            if ($stmtIns) {
-                mysqli_stmt_bind_param(
-                    $stmtIns,
-                    "sssssssss",
-                    $idAkunBaru,
-                    $usernameBaru,
-                    $namaBaru,
-                    $peranBaru,
-                    $wilayahSimpan,
-                    $hashPass,
-                    $noHpSimpan,
-                    $kecSimpan,
-                    $kelSimpan
-                );
-                try {
-                    mysqli_stmt_execute($stmtIns);
-
-                    $aksiLog  = "INSERT";
-                    $tabelLog = "akun_kader_bidan";
-                    $ketLog   = "Tambah akun petugas: " . $usernameBaru . " (" . $peranBaru . ")";
-                    $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
-
-                    $stmtLog = mysqli_prepare(
-                        $conn,
-                        "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
-                         VALUES (?, ?, ?, ?, ?, ?)"
-                    );
-                    if ($stmtLog) {
-                        mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idAkunBaru, $ketLog, $ipLog);
-                        mysqli_stmt_execute($stmtLog);
-                        mysqli_stmt_close($stmtLog);
-                    }
-
-                    $sukses = "Akun petugas berhasil ditambahkan.";
-                } catch (mysqli_sql_exception $e) {
-                    $pesan = "Gagal menambah akun: " . $e->getMessage();
-                }
-                mysqli_stmt_close($stmtIns);
-            }
-        }
+        mysqli_stmt_close($stmtW);
+      }
     }
+
+    if ($idAkunBaru === "" || $usernameBaru === "" || $namaBaru === "" || !in_array($peranBaru, $peranValid, true)) {
+      $pesan = "Lengkapi ID Akun, Username, Nama Lengkap, dan Peran yang valid.";
+    } elseif (strlen($passwordBaru) < 6) {
+      $pesan = "Password minimal 6 karakter.";
+    } elseif (!$wilayahDitemukan) {
+      $pesan = "ID Wilayah " . $wilayahBaru . " tidak ditemukan di tabel wilayah.";
+    } else {
+      $wilayahSimpan = ($peranBaru === "Puskesmas" || $wilayahBaru === "") ? null : $wilayahBaru;
+      $hashPass      = hash_sandi($passwordBaru);
+      $noHpSimpan    = "";
+
+      $stmtIns = mysqli_prepare(
+        $conn,
+        "INSERT INTO akun_kader_bidan (id_akun, username, nama, role, id_wilayah, password_hash, no_hp, kecamatan, kelurahan)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      );
+
+      if ($stmtIns) {
+        mysqli_stmt_bind_param(
+          $stmtIns,
+          "sssssssss",
+          $idAkunBaru,
+          $usernameBaru,
+          $namaBaru,
+          $peranBaru,
+          $wilayahSimpan,
+          $hashPass,
+          $noHpSimpan,
+          $kecSimpan,
+          $kelSimpan
+        );
+        try {
+          mysqli_stmt_execute($stmtIns);
+
+          $aksiLog  = "INSERT";
+          $tabelLog = "akun_kader_bidan";
+          $ketLog   = "Tambah akun petugas: " . $usernameBaru . " (" . $peranBaru . ")";
+          $ipLog    = $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1";
+
+          $stmtLog = mysqli_prepare(
+            $conn,
+            "INSERT INTO audit_log (id_akun, aksi, nama_tabel, id_record, keterangan, ip_address)
+                         VALUES (?, ?, ?, ?, ?, ?)"
+          );
+          if ($stmtLog) {
+            mysqli_stmt_bind_param($stmtLog, "ssssss", $idAkunAktif, $aksiLog, $tabelLog, $idAkunBaru, $ketLog, $ipLog);
+            mysqli_stmt_execute($stmtLog);
+            mysqli_stmt_close($stmtLog);
+          }
+
+          $sukses = "Akun petugas berhasil ditambahkan.";
+        } catch (mysqli_sql_exception $e) {
+          $pesan = "Gagal menambah akun: " . $e->getMessage();
+        }
+        mysqli_stmt_close($stmtIns);
+      }
+    }
+  }
 }
 
 $daftarAkun = [];
 $stmtList = mysqli_prepare(
-    $conn,
-    "SELECT id_akun, username, nama AS nama_lengkap, role AS peran, id_wilayah
+  $conn,
+  "SELECT id_akun, username, nama AS nama_lengkap, role AS peran, id_wilayah
      FROM akun_kader_bidan
      ORDER BY role ASC, nama ASC"
 );
 if ($stmtList) {
-    mysqli_stmt_execute($stmtList);
-    $res = mysqli_stmt_get_result($stmtList);
-    while ($res && ($row = mysqli_fetch_assoc($res))) {
-        $daftarAkun[] = $row;
-    }
-    mysqli_stmt_close($stmtList);
+  mysqli_stmt_execute($stmtList);
+  $res = mysqli_stmt_get_result($stmtList);
+  while ($res && ($row = mysqli_fetch_assoc($res))) {
+    $daftarAkun[] = $row;
+  }
+  mysqli_stmt_close($stmtList);
 }
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -142,6 +143,7 @@ if ($stmtList) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists('assets/css/style.css') ? filemtime('assets/css/style.css') : '1' ?>">
 </head>
+
 <body data-peran="<?= htmlspecialchars(strtoupper($peranAktif)) ?>">
   <div id="layar-aplikasi" class="shell">
     <aside class="shell__sidebar" aria-label="Navigasi utama">
@@ -150,7 +152,8 @@ if ($stmtList) {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
-      <?php $menuAktif = "kelola_akun.php"; require __DIR__ . "/menu_samping.php"; ?>
+      <?php $menuAktif = "kelola_akun.php";
+      require __DIR__ . "/menu_samping.php"; ?>
     </aside>
 
     <div class="shell__utama">
@@ -285,4 +288,5 @@ if ($stmtList) {
     </nav>
   </div>
 </body>
+
 </html>

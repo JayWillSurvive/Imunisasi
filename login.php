@@ -1,53 +1,53 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+  session_start();
 }
 
 require_once "koneksi.php";
 if (file_exists(__DIR__ . "/auth_guard.php")) {
-    require_once "auth_guard.php";
+  require_once "auth_guard.php";
 }
 require_once "kripto_sandi.php";
 
 if (!empty($_SESSION["id_akun"]) || !empty($_SESSION["peran"])) {
-    header("Location: index.php");
-    exit;
+  header("Location: index.php");
+  exit;
 }
 
 $daftarPeran = [
-    "KADER" => [
-        "label"    => "Kader",
-        "sub"      => "Posyandu RT",
-        "db_peran" => "Kader",
-        "tombol"   => "Masuk ke Ruang Kerja Kader",
-        "ikon"     => "bi-person-badge",
-    ],
-    "KETUA_KADER" => [
-        "label"    => "Ketua Kader",
-        "sub"      => "Koordinator",
-        "db_peran" => "Ketua Kader",
-        "tombol"   => "Masuk ke Ruang Kerja Ketua Kader",
-        "ikon"     => "bi-people",
-    ],
-    "BIDAN" => [
-        "label"    => "Bidan Desa",
-        "sub"      => "Nakes vaksin",
-        "db_peran" => "Bidan",
-        "tombol"   => "Masuk ke Ruang Kerja Bidan",
-        "ikon"     => "bi-heart-pulse",
-    ],
-    "PUSKESMAS" => [
-        "label"    => "Puskesmas",
-        "sub"      => "Koord. Imunisasi",
-        "db_peran" => "Puskesmas",
-        "tombol"   => "Masuk ke Ruang Kerja Puskesmas",
-        "ikon"     => "bi-hospital",
-    ],
+  "KADER" => [
+    "label"    => "Kader",
+    "sub"      => "Posyandu RT",
+    "db_peran" => "Kader",
+    "tombol"   => "Masuk ke Ruang Kerja Kader",
+    "ikon"     => "bi-person-badge",
+  ],
+  "KETUA_KADER" => [
+    "label"    => "Ketua Kader",
+    "sub"      => "Koordinator",
+    "db_peran" => "Ketua Kader",
+    "tombol"   => "Masuk ke Ruang Kerja Ketua Kader",
+    "ikon"     => "bi-people",
+  ],
+  "BIDAN" => [
+    "label"    => "Bidan Desa",
+    "sub"      => "Nakes vaksin",
+    "db_peran" => "Bidan",
+    "tombol"   => "Masuk ke Ruang Kerja Bidan",
+    "ikon"     => "bi-heart-pulse",
+  ],
+  "PUSKESMAS" => [
+    "label"    => "Puskesmas",
+    "sub"      => "Koord. Imunisasi",
+    "db_peran" => "Puskesmas",
+    "tombol"   => "Masuk ke Ruang Kerja Puskesmas",
+    "ikon"     => "bi-hospital",
+  ],
 ];
 
 $peranDipilih = strtoupper(trim($_POST["peran_key"] ?? "KADER"));
 if (!array_key_exists($peranDipilih, $daftarPeran)) {
-    $peranDipilih = "KADER";
+  $peranDipilih = "KADER";
 }
 
 $idPetugasInput = trim($_POST["id_petugas"] ?? "");
@@ -55,73 +55,79 @@ $pinInput       = (string) ($_POST["pin"] ?? "");
 $pesanGalat     = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $infoPeran = $daftarPeran[$peranDipilih];
+  $infoPeran = $daftarPeran[$peranDipilih];
 
-    if ($idPetugasInput === "" || $pinInput === "") {
-        $pesanGalat = "ID petugas / username dan PIN wajib diisi.";
-    } else {
-        $dataAkun = null;
-        $stmt = mysqli_prepare(
-            $conn,
-            "SELECT id_akun, username, nama, role, id_wilayah, password_hash, status_akun
+  if ($idPetugasInput === "" || $pinInput === "") {
+    $pesanGalat = "ID petugas / username dan PIN wajib diisi.";
+  } else {
+    $dataAkun = null;
+    $stmt = mysqli_prepare(
+      $conn,
+      "SELECT id_akun, username, nama, role, id_wilayah, password_hash, status_akun
              FROM akun_kader_bidan
              WHERE id_akun = ? OR username = ?
              LIMIT 1"
-        );
-        if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "ss", $idPetugasInput, $idPetugasInput);
-            mysqli_stmt_execute($stmt);
-            $res = mysqli_stmt_get_result($stmt);
-            if ($res && ($row = mysqli_fetch_assoc($res))) {
-                $dataAkun = $row;
-            }
-            mysqli_stmt_close($stmt);
-        }
-
-        $hashTersimpan = (string) ($dataAkun["password_hash"] ?? "");
-        $cocokPin = ($dataAkun !== null && $hashTersimpan !== ""
-            && verifikasi_sandi($pinInput, $hashTersimpan));
-        $cocokPeran = ($dataAkun !== null
-            && strtolower(trim((string) $dataAkun["role"])) === strtolower($infoPeran["db_peran"]));
-
-        if (!$cocokPin) {
-            $pesanGalat = "ID petugas atau PIN tidak sesuai.";
-        } elseif (!$cocokPeran) {
-            $pesanGalat = "Akun ini terdaftar sebagai " . $dataAkun["role"] . ". Pilih ruang kerja yang sesuai.";
-        } elseif (($dataAkun["status_akun"] ?? "Aktif") !== "Aktif") {
-            $pesanGalat = "Akun ini berstatus nonaktif. Hubungi admin Puskesmas.";
-        } else {
-            // Migrasi otomatis: hash lama (bcrypt/teks biasa) diganti Argon2id saat login berhasil
-            if (sandi_perlu_rehash($hashTersimpan)) {
-                $hashArgon = hash_sandi($pinInput);
-                $stmtRh = mysqli_prepare($conn, "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?");
-                if ($stmtRh) {
-                    mysqli_stmt_bind_param($stmtRh, "ss", $hashArgon, $dataAkun["id_akun"]);
-                    mysqli_stmt_execute($stmtRh);
-                    mysqli_stmt_close($stmtRh);
-                }
-            }
-            session_regenerate_id(true);
-            $_SESSION["id_akun"]      = (string) $dataAkun["id_akun"];
-            $_SESSION["username"]     = (string) $dataAkun["username"];
-            $_SESSION["nama_lengkap"] = (string) ($dataAkun["nama"] ?: $dataAkun["username"]);
-            $_SESSION["peran"]        = $infoPeran["db_peran"];
-            $_SESSION["id_wilayah"]   = trim((string) ($dataAkun["id_wilayah"] ?? ""));
-
-            if (function_exists("catat_audit")) {
-                catat_audit($conn, "LOGIN", "akun_kader_bidan", (string) $_SESSION["id_akun"],
-                    "Login berhasil ke sistem KANCIL (" . $_SESSION["peran"] . ")");
-            }
-            header("Location: index.php");
-            exit;
-        }
+    );
+    if ($stmt) {
+      mysqli_stmt_bind_param($stmt, "ss", $idPetugasInput, $idPetugasInput);
+      mysqli_stmt_execute($stmt);
+      $res = mysqli_stmt_get_result($stmt);
+      if ($res && ($row = mysqli_fetch_assoc($res))) {
+        $dataAkun = $row;
+      }
+      mysqli_stmt_close($stmt);
     }
+
+    $hashTersimpan = (string) ($dataAkun["password_hash"] ?? "");
+    $cocokPin = ($dataAkun !== null && $hashTersimpan !== ""
+      && verifikasi_sandi($pinInput, $hashTersimpan));
+    $cocokPeran = ($dataAkun !== null
+      && strtolower(trim((string) $dataAkun["role"])) === strtolower($infoPeran["db_peran"]));
+
+    if (!$cocokPin) {
+      $pesanGalat = "ID petugas atau PIN tidak sesuai.";
+    } elseif (!$cocokPeran) {
+      $pesanGalat = "Akun ini terdaftar sebagai " . $dataAkun["role"] . ". Pilih ruang kerja yang sesuai.";
+    } elseif (($dataAkun["status_akun"] ?? "Aktif") !== "Aktif") {
+      $pesanGalat = "Akun ini berstatus nonaktif. Hubungi admin Puskesmas.";
+    } else {
+      // Migrasi otomatis: hash lama (bcrypt/teks biasa) diganti Argon2id saat login berhasil
+      if (sandi_perlu_rehash($hashTersimpan)) {
+        $hashArgon = hash_sandi($pinInput);
+        $stmtRh = mysqli_prepare($conn, "UPDATE akun_kader_bidan SET password_hash = ? WHERE id_akun = ?");
+        if ($stmtRh) {
+          mysqli_stmt_bind_param($stmtRh, "ss", $hashArgon, $dataAkun["id_akun"]);
+          mysqli_stmt_execute($stmtRh);
+          mysqli_stmt_close($stmtRh);
+        }
+      }
+      session_regenerate_id(true);
+      $_SESSION["id_akun"]      = (string) $dataAkun["id_akun"];
+      $_SESSION["username"]     = (string) $dataAkun["username"];
+      $_SESSION["nama_lengkap"] = (string) ($dataAkun["nama"] ?: $dataAkun["username"]);
+      $_SESSION["peran"]        = $infoPeran["db_peran"];
+      $_SESSION["id_wilayah"]   = trim((string) ($dataAkun["id_wilayah"] ?? ""));
+
+      if (function_exists("catat_audit")) {
+        catat_audit(
+          $conn,
+          "LOGIN",
+          "akun_kader_bidan",
+          (string) $_SESSION["id_akun"],
+          "Login berhasil ke sistem KANCIL (" . $_SESSION["peran"] . ")"
+        );
+      }
+      header("Location: index.php");
+      exit;
+    }
+  }
 }
 
 $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -142,6 +148,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       grid-template-columns: 1fr;
       background: #eef2f6;
     }
+
     .login-kancil__kiri {
       background: linear-gradient(155deg, #0b3b44 0%, #0f766e 55%, #0d9488 100%);
       color: #ffffff;
@@ -151,12 +158,15 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       justify-content: center;
       transition: background 0.25s ease;
     }
+
     .login-kancil[data-peran-aktif="KETUA_KADER"] .login-kancil__kiri {
       background: linear-gradient(155deg, #064e3b 0%, #047857 55%, #10b981 100%);
     }
+
     .login-kancil[data-peran-aktif="BIDAN"] .login-kancil__kiri {
       background: linear-gradient(155deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
     }
+
     .login-kancil[data-peran-aktif="PUSKESMAS"] .login-kancil__kiri {
       background: linear-gradient(155deg, #1e1b4b 0%, #3730a3 55%, #6366f1 100%);
     }
@@ -166,6 +176,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       width: 100%;
       margin: 0 auto;
     }
+
     .login-kancil__logo {
       width: 48px;
       height: 48px;
@@ -178,24 +189,28 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       font-size: 1.35rem;
       margin-bottom: 1rem;
     }
+
     .login-kancil__judul {
       font-size: 2rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       margin: 0 0 0.2rem;
     }
+
     .login-kancil__subjudul {
       font-size: 0.92rem;
       font-weight: 700;
       margin: 0 0 0.55rem;
       opacity: 0.95;
     }
+
     .login-kancil__deskripsi {
       font-size: 0.88rem;
       line-height: 1.5;
       opacity: 0.86;
       margin: 0 0 1.5rem;
     }
+
     .login-kancil__fitur {
       list-style: none;
       padding: 0;
@@ -205,12 +220,14 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       gap: 0.7rem;
       font-size: 0.86rem;
     }
+
     .login-kancil__fitur li {
       display: flex;
       align-items: center;
       gap: 0.65rem;
       opacity: 0.92;
     }
+
     .login-kancil__fitur i {
       width: 24px;
       height: 24px;
@@ -230,6 +247,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       align-items: center;
       justify-content: center;
     }
+
     .login-kancil__kartu {
       width: 100%;
       max-width: 430px;
@@ -239,6 +257,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       padding: 1.35rem;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
     }
+
     .login-kancil__seksi {
       font-size: 0.68rem;
       font-weight: 800;
@@ -247,17 +266,20 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       color: #64748b;
       margin-bottom: 0.55rem;
     }
+
     .peran-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.55rem;
       margin-bottom: 1.15rem;
     }
+
     .peran-radio {
       position: absolute;
       opacity: 0;
       pointer-events: none;
     }
+
     .peran-kartu {
       display: flex;
       align-items: center;
@@ -270,6 +292,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       transition: border-color 0.15s, background-color 0.15s;
       margin: 0;
     }
+
     .peran-kartu__ikon {
       width: 30px;
       height: 30px;
@@ -282,17 +305,20 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       background: #f1f5f9;
       color: #0f766e;
     }
+
     .peran-kartu__teks {
       display: flex;
       flex-direction: column;
       line-height: 1.15;
       min-width: 0;
     }
+
     .peran-kartu__teks strong {
       font-size: 0.78rem;
       font-weight: 700;
       color: #0f172a;
     }
+
     .peran-kartu__teks small {
       font-size: 0.66rem;
       color: #64748b;
@@ -301,38 +327,42 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       text-overflow: ellipsis;
     }
 
-    #peran-KADER:checked + .peran-kartu {
+    #peran-KADER:checked+.peran-kartu {
       border-color: #0f766e;
       background: #f0fdfa;
     }
-    #peran-KADER:checked + .peran-kartu .peran-kartu__ikon {
+
+    #peran-KADER:checked+.peran-kartu .peran-kartu__ikon {
       background: #ccfbf1;
       color: #0f766e;
     }
 
-    #peran-KETUA_KADER:checked + .peran-kartu {
+    #peran-KETUA_KADER:checked+.peran-kartu {
       border-color: #047857;
       background: #ecfdf5;
     }
-    #peran-KETUA_KADER:checked + .peran-kartu .peran-kartu__ikon {
+
+    #peran-KETUA_KADER:checked+.peran-kartu .peran-kartu__ikon {
       background: #d1fae5;
       color: #047857;
     }
 
-    #peran-BIDAN:checked + .peran-kartu {
+    #peran-BIDAN:checked+.peran-kartu {
       border-color: #1d4ed8;
       background: #eff6ff;
     }
-    #peran-BIDAN:checked + .peran-kartu .peran-kartu__ikon {
+
+    #peran-BIDAN:checked+.peran-kartu .peran-kartu__ikon {
       background: #dbeafe;
       color: #1d4ed8;
     }
 
-    #peran-PUSKESMAS:checked + .peran-kartu {
+    #peran-PUSKESMAS:checked+.peran-kartu {
       border-color: #4338ca;
       background: #eef2ff;
     }
-    #peran-PUSKESMAS:checked + .peran-kartu .peran-kartu__ikon {
+
+    #peran-PUSKESMAS:checked+.peran-kartu .peran-kartu__ikon {
       background: #e0e7ff;
       color: #4338ca;
     }
@@ -343,6 +373,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       color: #334155;
       margin-bottom: 0.25rem;
     }
+
     .login-kancil .form-control,
     .login-kancil .form-select {
       min-height: 38px;
@@ -368,9 +399,18 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       cursor: pointer;
       transition: background-color 0.2s ease;
     }
-    .login-kancil[data-peran-aktif="KETUA_KADER"] .btn-masuk-peran { background: #047857; }
-    .login-kancil[data-peran-aktif="BIDAN"] .btn-masuk-peran { background: #1d4ed8; }
-    .login-kancil[data-peran-aktif="PUSKESMAS"] .btn-masuk-peran { background: #4338ca; }
+
+    .login-kancil[data-peran-aktif="KETUA_KADER"] .btn-masuk-peran {
+      background: #047857;
+    }
+
+    .login-kancil[data-peran-aktif="BIDAN"] .btn-masuk-peran {
+      background: #1d4ed8;
+    }
+
+    .login-kancil[data-peran-aktif="PUSKESMAS"] .btn-masuk-peran {
+      background: #4338ca;
+    }
 
     .catatan-privasi {
       margin-top: 0.85rem;
@@ -385,6 +425,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       gap: 0.45rem;
       line-height: 1.35;
     }
+
     .login-kancil__catatan-bawah {
       max-width: 430px;
       margin-top: 0.65rem;
@@ -398,12 +439,14 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
       .login-kancil {
         grid-template-columns: 44% 56%;
       }
+
       .login-kancil__kiri {
         padding: 3rem 3.5rem;
       }
     }
   </style>
 </head>
+
 <body>
   <div class="login-kancil" id="loginKancil" data-peran-aktif="<?= htmlspecialchars($peranDipilih, ENT_QUOTES, 'UTF-8') ?>">
     <section class="login-kancil__kiri" aria-label="Informasi Aplikasi KANCIL">
@@ -454,8 +497,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
                   value="<?= htmlspecialchars($keyPeran, ENT_QUOTES, 'UTF-8') ?>"
                   class="peran-radio"
                   data-label-tombol="<?= htmlspecialchars($cfgPeran['tombol'], ENT_QUOTES, 'UTF-8') ?>"
-                  <?= $peranDipilih === $keyPeran ? "checked" : "" ?>
-                >
+                  <?= $peranDipilih === $keyPeran ? "checked" : "" ?>>
                 <label for="peran-<?= htmlspecialchars($keyPeran, ENT_QUOTES, 'UTF-8') ?>" class="peran-kartu">
                   <span class="peran-kartu__ikon" aria-hidden="true">
                     <i class="bi <?= htmlspecialchars($cfgPeran['ikon'], ENT_QUOTES, 'UTF-8') ?>"></i>
@@ -481,8 +523,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
               placeholder="Contoh: KDR-0001 atau kdr0001"
               value="<?= htmlspecialchars($idPetugasInput, ENT_QUOTES, 'UTF-8') ?>"
               autocomplete="username"
-              required
-            >
+              required>
           </div>
 
           <div class="mb-3">
@@ -495,8 +536,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
               placeholder="Masukkan PIN / password"
               maxlength="64"
               autocomplete="current-password"
-              required
-            >
+              required>
           </div>
 
           <button type="submit" class="btn-masuk-peran" id="tombolMasukPeran">
@@ -518,7 +558,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
       const containerLogin = document.getElementById("loginKancil");
       const radioPeran = document.querySelectorAll(".peran-radio");
       const teksTombol = document.getElementById("teksTombolMasuk");
@@ -532,7 +572,7 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
         }
       }
 
-      radioPeran.forEach(function (radio) {
+      radioPeran.forEach(function(radio) {
         radio.addEventListener("change", sinkronPeran);
       });
 
@@ -540,4 +580,5 @@ $labelTombolAktif = $daftarPeran[$peranDipilih]["tombol"];
     });
   </script>
 </body>
+
 </html>

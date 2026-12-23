@@ -4,7 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!function_exists("wajib_login")) {
-    function wajib_login(): void {
+    function wajib_login(): void
+    {
         if (empty($_SESSION["id_akun"])) {
             header("Location: login.php");
             exit;
@@ -13,14 +14,16 @@ if (!function_exists("wajib_login")) {
 }
 
 if (!function_exists("punya_peran")) {
-    function punya_peran(array $peranDiizinkan): bool {
+    function punya_peran(array $peranDiizinkan): bool
+    {
         $peranSaatIni = $_SESSION["peran"] ?? "";
         return in_array($peranSaatIni, $peranDiizinkan, true);
     }
 }
 
 if (!function_exists("wajib_peran")) {
-    function wajib_peran(array $peranDiizinkan): void {
+    function wajib_peran(array $peranDiizinkan): void
+    {
         wajib_login();
         if (!punya_peran($peranDiizinkan)) {
             http_response_code(403);
@@ -30,13 +33,15 @@ if (!function_exists("wajib_peran")) {
 }
 
 if (!function_exists("wilayah_akun")) {
-    function wilayah_akun(): string {
+    function wilayah_akun(): string
+    {
         return trim((string)($_SESSION["id_wilayah"] ?? ""));
     }
 }
 
 if (!function_exists("cek_anak_di_luar_wilayah")) {
-    function cek_anak_di_luar_wilayah(?string $idWilayahAnak, bool $rollback = false, ?mysqli $conn = null): void {
+    function cek_anak_di_luar_wilayah(?string $idWilayahAnak, bool $rollback = false, ?mysqli $conn = null): void
+    {
         $peranAktif  = $_SESSION["peran"] ?? "";
         $wilayahAkun = wilayah_akun();
 
@@ -121,7 +126,8 @@ if (!function_exists("id_berikutnya")) {
      *   id_berikutnya($conn, "riwayat_imunisasi", "id_riwayat", "RWT-", 6)  => RWT-000123
      * Nama tabel/kolom hanya boleh berasal dari kode (bukan input pengguna).
      */
-    function id_berikutnya(mysqli $conn, string $tabel, string $kolom, string $prefix, int $digit): string {
+    function id_berikutnya(mysqli $conn, string $tabel, string $kolom, string $prefix, int $digit): string
+    {
         $awal  = strlen($prefix) + 1;
         $sql   = "SELECT COALESCE(MAX(CAST(SUBSTRING(`$kolom`, $awal) AS UNSIGNED)), 0) + 1 AS nomor
                   FROM `$tabel` WHERE `$kolom` LIKE ?";
