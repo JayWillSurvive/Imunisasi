@@ -119,7 +119,40 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataAnak && isset($_POST["konfirma
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
+<<<<<<< HEAD
       <?php $menuAktif = ""; require __DIR__ . "/menu_samping.php"; ?>
+=======
+      <nav id="menu-samping" class="menu-samping">
+        <a href="index.php" class="menu-samping__item">
+          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
+        </a>
+        <a href="tambah_anak.php" class="menu-samping__item">
+          <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
+        </a>
+        <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
+          <a href="pembagian_tugas_kader.php" class="menu-samping__item">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
+          </a>
+        <?php endif; ?>
+        <a href="jadwal_kunjungan.php" class="menu-samping__item">
+          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
+        </a>
+        <a href="rekap_imunisasi.php" class="menu-samping__item">
+          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
+        </a>
+        <a href="logout.php" class="menu-samping__item">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
+        </a>
+      </nav>
+
+      <div id="info-pengguna" class="shell__pengguna">
+        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
+        <small>
+          <?= htmlspecialchars($peranAktif) ?>
+          <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
+        </small>
+      </div>
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
     </aside>
 
     <div class="shell__utama">
@@ -199,6 +232,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataAnak && isset($_POST["konfirma
       <a href="tambah_anak.php" class="menu-bawah__item">
         <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah</span>
       </a>
+      <?php if (($_SESSION["peran"] ?? "") === "Ketua Kader"): ?>
+        <a href="pembagian_tugas_kader.php" class="menu-bawah__item">
+          <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Bagi Tugas</span>
+        </a>
+      <?php endif; ?>
       <a href="jadwal_kunjungan.php" class="menu-bawah__item">
         <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal</span>
       </a>

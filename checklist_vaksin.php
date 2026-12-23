@@ -128,7 +128,56 @@ if ($stmtC) {
             <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
         </div>
 
+<<<<<<< HEAD
         <?php $menuAktif = ""; require __DIR__ . "/menu_samping.php"; ?>
+=======
+        <nav id="menu-samping" class="menu-samping">
+            <a href="index.php" class="menu-samping__item">
+                <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
+            </a>
+            <?php if ($bisaTambahAnak): ?>
+                <a href="tambah_anak.php" class="menu-samping__item">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
+                </a>
+            <?php endif; ?>
+            <?php if ($bisaBagiTugasKader): ?>
+                <a href="pembagian_tugas_kader.php" class="menu-samping__item">
+                    <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
+                </a>
+            <?php endif; ?>
+            <a href="jadwal_kunjungan.php" class="menu-samping__item">
+                <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
+            </a>
+            <a href="checklist_vaksin.php" class="menu-samping__item aktif" aria-current="page">
+                <i class="bi bi-check2-square" aria-hidden="true"></i> <span>Checklist Vaksin</span>
+            </a>
+            <a href="rekap_imunisasi.php" class="menu-samping__item">
+                <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
+            </a>
+            <?php if ($bisaKelolaAkun): ?>
+                <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
+                    <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
+                </a>
+                <a href="kelola_akun.php" class="menu-samping__item">
+                    <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
+                </a>
+                <a href="audit_log.php" class="menu-samping__item">
+                    <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
+                </a>
+            <?php endif; ?>
+            <a href="logout.php" class="menu-samping__item">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
+            </a>
+        </nav>
+
+        <div id="info-pengguna" class="shell__pengguna">
+            <strong><?= htmlspecialchars($namaPengguna) ?></strong>
+            <small>
+                <?= htmlspecialchars($peranAktif) ?>
+                <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
+            </small>
+        </div>
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
     </aside>
 
     <div class="backdrop-sidebar" id="backdrop-sidebar"></div>

@@ -21,8 +21,17 @@ if ($lintasWilayah || $wilayahAkun === "") {
 } else {
     $stmtAnak  = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah = ?");
     $stmtAktif = mysqli_prepare($conn, "SELECT COUNT(*) AS jml FROM anak WHERE id_wilayah = ? AND status_anak = 'Aktif'");
+<<<<<<< HEAD
     if ($stmtAnak) mysqli_stmt_bind_param($stmtAnak, "s", $wilayahAkun);
     if ($stmtAktif) mysqli_stmt_bind_param($stmtAktif, "s", $wilayahAkun);
+=======
+    if ($stmtAnak) {
+        mysqli_stmt_bind_param($stmtAnak, "s", $wilayahAkun);
+    }
+    if ($stmtAktif) {
+        mysqli_stmt_bind_param($stmtAktif, "s", $wilayahAkun);
+    }
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
 }
 
 if ($stmtAnak) {
@@ -71,6 +80,7 @@ if ($lintasWilayah) {
         mysqli_free_result($resWil);
     }
 } else {
+<<<<<<< HEAD
     if ($wilayahAkun === "") {
         $stmtList = mysqli_prepare(
             $conn,
@@ -87,6 +97,16 @@ if ($lintasWilayah) {
         );
         if ($stmtList) mysqli_stmt_bind_param($stmtList, "s", $wilayahAkun);
     }
+=======
+    $stmtList = mysqli_prepare(
+      $conn,
+      "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
+      FROM anak
+      WHERE id_wilayah = ?
+      ORDER BY nama ASC
+      LIMIT 10"
+    );
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
     if ($stmtList) {
         mysqli_stmt_execute($stmtList);
         $res = mysqli_stmt_get_result($stmtList);
@@ -95,6 +115,54 @@ if ($lintasWilayah) {
     }
 }
 
+<<<<<<< HEAD
+=======
+if ($lintasWilayah) {
+    $sqlWilayah = "
+        SELECT
+            w.id_wilayah,
+            CONCAT(w.kecamatan, ' / ', w.kelurahan) AS nama_wilayah,
+            COUNT(DISTINCT a.id_anak) AS total_anak,
+            COUNT(DISTINCT CASE WHEN a.status_anak = 'Aktif' THEN a.id_anak END) AS anak_aktif,
+            COUNT(r.id_riwayat) AS total_imunisasi
+        FROM wilayah w
+        LEFT JOIN anak a ON a.id_wilayah = w.id_wilayah
+        LEFT JOIN riwayat_imunisasi r ON r.id_anak = a.id_anak
+        GROUP BY w.id_wilayah, w.kecamatan, w.kelurahan
+        ORDER BY total_anak DESC, w.id_wilayah ASC
+        LIMIT 10
+    ";
+    $resWil = mysqli_query($conn, $sqlWilayah);
+    if ($resWil) {
+        while ($row = mysqli_fetch_assoc($resWil)) $rekapWilayah[] = $row;
+        mysqli_free_result($resWil);
+    }
+} else {
+    if ($wilayahAkun === "") {
+        $stmtList = mysqli_prepare(
+            $conn,
+            "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
+             FROM anak ORDER BY nama ASC LIMIT 10"
+        );
+    } else {
+        $stmtList = mysqli_prepare(
+            $conn,
+            "SELECT id_anak, nama, jenis_kelamin, tanggal_lahir, id_wilayah, status_anak
+             FROM anak
+             WHERE id_wilayah IN (SELECT id_wilayah FROM wilayah WHERE CONCAT(kecamatan,' / ',kelurahan) = ?)
+             ORDER BY nama ASC LIMIT 10"
+        );
+        if ($stmtList) mysqli_stmt_bind_param($stmtList, "s", $wilayahAkun);
+    }
+    if ($stmtList) {
+        mysqli_stmt_execute($stmtList);
+        $res = mysqli_stmt_get_result($stmtList);
+        while ($res && ($row = mysqli_fetch_assoc($res))) $daftarAnak[] = $row;
+        mysqli_stmt_close($stmtList);
+    }
+}
+
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
 $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 $bisaEditAnak   = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
 $bisaKelolaAkun = ($peranAktif === "Puskesmas");
@@ -119,7 +187,56 @@ $bisaKelolaAkun = ($peranAktif === "Puskesmas");
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
+<<<<<<< HEAD
       <?php $menuAktif = "index.php"; require __DIR__ . "/menu_samping.php"; ?>
+=======
+      <nav id="menu-samping" class="menu-samping">
+        <a href="index.php" class="menu-samping__item aktif">
+          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
+        </a>
+        <?php if ($bisaTambahAnak): ?>
+          <a href="tambah_anak.php" class="menu-samping__item">
+            <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
+          </a>
+        <?php endif; ?>
+        <?php if ($bisaBagiTugasKader): ?>
+          <a href="pembagian_tugas_kader.php" class="menu-samping__item">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Pembagi Tugas Kader</span>
+          </a>
+        <?php endif; ?>
+        <a href="jadwal_kunjungan.php" class="menu-samping__item">
+          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
+        </a>
+        <a href="daftar_anak.php" class="menu-samping__item">
+          <i class="bi bi-people" aria-hidden="true"></i> <span>Daftar Anak</span>
+        </a>
+        <a href="rekap_imunisasi.php" class="menu-samping__item">
+          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
+        </a>
+        <?php if ($peranAktif === "Puskesmas"): ?>
+          <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
+            <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
+          </a>
+          <a href="kelola_akun.php" class="menu-samping__item">
+            <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
+          </a>
+          <a href="audit_log.php" class="menu-samping__item">
+            <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
+          </a>
+        <?php endif; ?>
+        <a href="logout.php" class="menu-samping__item">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
+        </a>
+      </nav>
+
+      <div id="info-pengguna" class="shell__pengguna">
+        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
+        <small>
+          <?= htmlspecialchars($peranAktif) ?>
+          <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
+        </small>
+      </div>
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
     </aside>
 
     <div class="backdrop-sidebar" id="backdrop-sidebar"></div>
@@ -318,11 +435,6 @@ $bisaKelolaAkun = ($peranAktif === "Puskesmas");
       <?php if ($bisaTambahAnak): ?>
         <a href="tambah_anak.php" class="menu-bawah__item">
           <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($bisaBagiTugasKader): ?>
-        <a href="pembagian_tugas_kader.php" class="menu-bawah__item">
-          <i class="bi bi-diagram-3" aria-hidden="true"></i> <span>Bagi Tugas</span>
         </a>
       <?php endif; ?>
       <a href="jadwal_kunjungan.php" class="menu-bawah__item">

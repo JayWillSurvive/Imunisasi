@@ -11,7 +11,11 @@ mysqli_stmt_execute($s);
 $d = mysqli_fetch_assoc(mysqli_stmt_get_result($s));
 if (!$d) {
     http_response_code(404);
+<<<<<<< HEAD
     exit("Foto KK belum ada. <a href=\"verifikasi_kk.php?id=" . urlencode($id) . "\">Upload foto atau verifikasi KK</a>");
+=======
+    exit("Foto KK belum ada.");
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
 }
 if (!punya_peran(["Puskesmas"]) && (wilayah_akun() === "" || wilayah_akun() !== $d["id_wilayah"])) {
     http_response_code(403);

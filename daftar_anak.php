@@ -29,7 +29,11 @@ if (!$lintasWilayah &&$wilayahAkun !== "") {
 
 if ($cari !== "") {
     $sql .= " AND (a.id_anak LIKE ? OR a.nama LIKE ? OR COALESCE(a.id_wilayah, '') LIKE ?)";
+<<<<<<< HEAD
     $like = "%" . $cari . "%";
+=======
+    $like = "\%" . $cari . "%";
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
     $params[] =$like;
     $params[] =$like;
     $params[] =$like;
@@ -70,7 +74,51 @@ if ($stmt) {
         <span class="shell__nama"><strong>KANCIL</strong><small>Pencari Imunisasi</small></span>
       </div>
 
+<<<<<<< HEAD
       <?php $menuAktif = "daftar_anak.php"; require __DIR__ . "/menu_samping.php"; ?>
+=======
+      <nav id="menu-samping" class="menu-samping">
+        <a href="index.php" class="menu-samping__item">
+          <i class="bi bi-house-door" aria-hidden="true"></i> <span>Beranda</span>
+        </a>
+        <?php if ($bisaTambahAnak): ?>
+          <a href="tambah_anak.php" class="menu-samping__item">
+            <i class="bi bi-person-plus" aria-hidden="true"></i> <span>Tambah Anak</span>
+          </a>
+        <?php endif; ?>
+        <a href="jadwal_kunjungan.php" class="menu-samping__item">
+          <i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Jadwal Kunjungan</span>
+        </a>
+        <a href="daftar_anak.php" class="menu-samping__item aktif" aria-current="page">
+          <i class="bi bi-people" aria-hidden="true"></i> <span>Daftar Anak</span>
+        </a>
+        <a href="rekap_imunisasi.php" class="menu-samping__item">
+          <i class="bi bi-clipboard-data" aria-hidden="true"></i> <span>Rekap Imunisasi</span>
+        </a>
+        <?php if ($peranAktif === "Puskesmas"): ?>
+          <a href="rekap_semua_kegiatan.php" class="menu-samping__item">
+            <i class="bi bi-bar-chart-line" aria-hidden="true"></i> <span>Rekap Semua Kegiatan</span>
+          </a>
+          <a href="kelola_akun.php" class="menu-samping__item">
+            <i class="bi bi-people" aria-hidden="true"></i> <span>Kelola Akun Petugas</span>
+          </a>
+          <a href="audit_log.php" class="menu-samping__item">
+            <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Audit Log</span>
+          </a>
+        <?php endif; ?>
+        <a href="logout.php" class="menu-samping__item">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Keluar</span>
+        </a>
+      </nav>
+
+      <div id="info-pengguna" class="shell__pengguna">
+        <strong><?= htmlspecialchars($namaPengguna) ?></strong>
+        <small>
+          <?= htmlspecialchars($peranAktif) ?>
+          <?= $lintasWilayah ? " · Semua Wilayah" : ($wilayahAkun !== "" ? " · " . htmlspecialchars($wilayahAkun) : "") ?>
+        </small>
+      </div>
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
     </aside>
 
     <div class="backdrop-sidebar" id="backdrop-sidebar"></div>
@@ -140,11 +188,14 @@ if ($stmt) {
                             Edit
                           </a>
                         <?php endif; ?>
+<<<<<<< HEAD
                         <?php if ($lintasWilayah || ($wilayahAkun !== "" && $wilayahAkun === (string) $anak["id_wilayah"])): ?>
                           <a href="verifikasi_kk.php?id=<?= urlencode($anak["id_anak"]) ?>" class="btn btn-sm btn-outline-secondary">
                             Verifikasi KK
                           </a>
                         <?php endif; ?>
+=======
+>>>>>>> 5ca8a802cff4f4b418c651e7f957802b40886e9c
                       </td>
                     </tr>
                   <?php endforeach; ?>
