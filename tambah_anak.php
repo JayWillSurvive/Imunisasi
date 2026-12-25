@@ -87,22 +87,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     mysqli_begin_transaction($conn);
     try {
       // Anak disimpan lebih dulu karena orang_tua.id_anak adalah foreign key ke anak
+      // NIK dienkripsi AES-256-GCM; nik_hash (HMAC) menjaga keunikan NIK tanpa menyimpan NIK polos
+      [$nikCt, $nikIv, $nikTag] = enkripsi_nik($nikAnakInput, $idAnakInput);
+      $nikHash = hash_nik($nikAnakInput);
+
       $stmtAnak = mysqli_prepare(
         $conn,
-        "INSERT INTO anak (id_anak, nama, jenis_kelamin, tanggal_lahir, nik, id_wilayah, status_anak)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO anak (id_anak, nama, jenis_kelamin, tanggal_lahir, nik_cipher, nik_iv, nik_tag, nik_hash, id_wilayah, status_anak)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       );
       if (!$stmtAnak) {
         throw new Exception("Gagal menyiapkan query data anak: " . mysqli_error($conn));
       }
       mysqli_stmt_bind_param(
         $stmtAnak,
-        "sssssss",
+        "ssssssssss",
         $idAnakInput,
         $namaAnakInput,
         $jkInput,
         $tglLahirInput,
-        $nikAnakInput,
+        $nikCt,
+        $nikIv,
+        $nikTag,
+        $nikHash,
         $wilayahInput,
         $statusAnakInput
       );
@@ -264,7 +271,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?= htmlspecialchars($sukses) ?>
             <div class="mt-2">
               <a href="daftar_anak.php?cari=<?= urlencode($idAnakBaru) ?>" class="alert-link">Lihat di Daftar Anak</a>
-              <?php if ($peranAktif === "Puskesmas" || $wilayahAkun !== ""): ?>
+              <?php if (in_array($peranAktif, ["Bidan", "Puskesmas"], true) && ($peranAktif === "Puskesmas" || $wilayahAkun !== "")): ?>
                 · <a href="verifikasi_kk.php?id=<?= urlencode($idAnakBaru) ?>" class="alert-link">Verifikasi KK</a>
               <?php endif; ?>
             </div>

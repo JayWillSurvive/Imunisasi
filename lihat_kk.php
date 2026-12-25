@@ -1,6 +1,7 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
+require_once "akses_bidan.php";
 require_once "foto_kk.php";
 wajib_peran(["Bidan", "Puskesmas"]);
 
@@ -13,7 +14,7 @@ if (!$d) {
     http_response_code(404);
     exit("Foto KK belum ada. <a href=\"verifikasi_kk.php?id=" . urlencode($id) . "\">Upload foto atau verifikasi KK</a>");
 }
-if (!punya_peran(["Puskesmas"]) && (wilayah_akun() === "" || wilayah_akun() !== $d["id_wilayah"])) {
+if (!boleh_lihat_data_sensitif($conn, $d["id_wilayah"])) {
     http_response_code(403);
     exit("Akses ditolak: anak di luar wilayah kerja Anda.");
 }

@@ -39,3 +39,30 @@ function dekripsi_kk(string $ct, string $iv, string $tag, string $idAnak): ?stri
     $hasil = openssl_decrypt($ct, KK_CIPHER, kunci_kk(), OPENSSL_RAW_DATA, $iv, $tag, $idAnak);
     return $hasil === false ? null : $hasil;
 }
+
+// ---- NIK anak: AES-256-GCM + blind index untuk pengecekan duplikat ----
+
+// AAD diberi prefiks "nik:" agar ciphertext NIK tidak bisa dipindah ke kolom/fungsi lain
+function enkripsi_nik(string $nik, string $idAnak): array
+{
+    return enkripsi_kk($nik, "nik:" . $idAnak);
+}
+
+function dekripsi_nik(string $ct, string $iv, string $tag, string $idAnak): ?string
+{
+    return dekripsi_kk($ct, $iv, $tag, "nik:" . $idAnak);
+}
+
+// Blind index: HMAC-SHA256 dengan kunci turunan (HKDF) dari KANCIL_KK_KEY,
+// jadi tidak perlu environment variable baru. Dipakai untuk UNIQUE dan pencarian NIK.
+function hash_nik(string $nik): string
+{
+    $kunciHmac = hash_hkdf("sha256", kunci_kk(), 32, "kancil-nik-blind-index");
+    return hash_hmac("sha256", $nik, $kunciHmac);
+}
+
+// Tampilan aman, contoh: 3374************49
+function samarkan_nik(string $nik): string
+{
+    return substr($nik, 0, 4) . str_repeat("*", max(strlen($nik) - 6, 0)) . substr($nik, -2);
+}

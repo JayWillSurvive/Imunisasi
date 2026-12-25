@@ -1,8 +1,9 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
+require_once "akses_bidan.php";
 require_once "foto_kk.php";
-wajib_login();
+wajib_peran(["Bidan", "Puskesmas"]);
 
 $peran  = $_SESSION["peran"] ?? "";
 $idAnak = trim((string) ($_GET["id"] ?? ""));
@@ -16,7 +17,7 @@ if (!$anak) {
     exit("Data anak tidak ditemukan.");
 }
 // Selain Puskesmas, wilayah wajib sama (akun tanpa wilayah ditolak)
-if ($peran !== "Puskesmas" && (wilayah_akun() === "" || wilayah_akun() !== (string) $anak["id_wilayah"])) {
+if (!boleh_lihat_data_sensitif($conn, $anak["id_wilayah"])) {
     http_response_code(403);
     exit("Akses ditolak: anak di luar wilayah kerja Anda.");
 }

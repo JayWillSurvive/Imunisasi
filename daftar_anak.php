@@ -1,6 +1,7 @@
 <?php
 require_once "koneksi.php";
 require_once "auth_guard.php";
+require_once "akses_bidan.php";
 wajib_login();
 
 $peranAktif    = $_SESSION["peran"] ?? "";
@@ -12,6 +13,8 @@ $cari          = trim($_GET["cari"] ?? "");
 
 $bisaTambahAnak = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan"], true);
 $bisaEditAnak   = in_array($peranAktif, ["Kader", "Ketua Kader", "Bidan", "Puskesmas"], true);
+$bisaLihatNik   = in_array($peranAktif, ["Bidan", "Puskesmas"], true);
+$bisaVerifikasiKk = in_array($peranAktif, ["Bidan", "Puskesmas"], true);
 
 $sql = "SELECT a.id_anak, a.nama, a.jenis_kelamin, a.tanggal_lahir, a.id_wilayah, a.status_anak
         FROM anak a
@@ -145,9 +148,14 @@ if ($stmt) {
                             Edit
                           </a>
                         <?php endif; ?>
-                        <?php if ($lintasWilayah || ($wilayahAkun !== "" && $wilayahAkun === (string) $anak["id_wilayah"])): ?>
+                        <?php if ($bisaVerifikasiKk && boleh_lihat_data_sensitif($conn, $anak["id_wilayah"])): ?>
                           <a href="verifikasi_kk.php?id=<?= urlencode($anak["id_anak"]) ?>" class="btn btn-sm btn-outline-secondary">
                             Verifikasi KK
+                          </a>
+                        <?php endif; ?>
+                        <?php if ($bisaLihatNik && boleh_lihat_data_sensitif($conn, $anak["id_wilayah"])): ?>
+                          <a href="lihat_nik.php?id=<?= urlencode($anak["id_anak"]) ?>" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                            Lihat NIK
                           </a>
                         <?php endif; ?>
                       </td>
